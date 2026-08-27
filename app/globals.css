@@ -5,6 +5,11 @@
 /* @import './styles.css'; */
 /* @import './theme-aurora.css'; */
 @import './style2.css';
+/* Platinum is entirely additive — scoped under [data-theme='platinum']
+   and [data-theme='platinum-light'], so it's always safe to import;
+   it does nothing unless that attribute is set. */
+/* @import './theme-platinum.css'; */
+
 
 /* Point the design system's font variables at the self-hosted fonts
    loaded via next/font in app/layout.js (see --font-cormorant /

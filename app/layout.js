@@ -31,6 +31,14 @@ export default function RootLayout({ children }) {
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
       </head>
       <body>
+        <script
+          // Runs before paint so the saved theme applies immediately —
+          // otherwise the page always flashes dark first, since the real
+          // theme is only known after Header's mount effect runs.
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='light'){document.body.classList.add('light-mode');document.documentElement.setAttribute('data-theme','light');}else if(t==='platinum'){document.documentElement.setAttribute('data-theme','platinum');}else{document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();`,
+          }}
+        />
         <StarField  />
         {children}
         </body>

@@ -19,6 +19,7 @@ import Contact from '@/components/sections/Contact';
 
 import AIChatWidgetLoader from '@/components/ai-chat/AIChatWidgetLoader';
 import GithubActivity from '@/components/sections/GithubActivity';
+import ParallaxLayers from '@/components/layout/ParallaxLayers';
 
 // Below-the-fold sections: still server-rendered (good for SEO), but split
 // into their own JS chunk so they aren't part of the initial bundle the
@@ -31,6 +32,7 @@ export default function Home() {
     <>
       {/* StarField is rendered once, site-wide, in app/layout.js */}
       <SmoothScroll>
+        <ParallaxLayers/>
         <Loader />
         <ScrollProgress />
         <CustomCursor />

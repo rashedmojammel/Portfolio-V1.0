@@ -3,26 +3,38 @@
 import { useEffect, useRef, useState } from 'react';
 import { NAV_LINKS, RESUME_PDF, CV_PDF } from '@/data/siteConfig';
 
+const THEME_CYCLE = ['dark', 'light', 'platinum'];
+const THEME_ICON = { dark: 'fa-sun', light: 'fa-gem', platinum: 'fa-moon' };
+
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isLight, setIsLight] = useState(false);
+  const [theme, setTheme] = useState('dark');
   const [activeHref, setActiveHref] = useState('#home');
   const headerRef = useRef(null);
 
-  // Restore saved theme on mount
+  // Sync React state to whatever the anti-flash inline script (in
+  // layout.js) already applied to the DOM before this mounted — it
+  // must not re-touch classList/dataset itself, or it'll race the
+  // script's own writes and can flip the theme back on fast reloads.
   useEffect(() => {
     const saved = localStorage.getItem('theme');
-    if (saved === 'light') {
-      document.body.classList.add('light-mode');
-      setIsLight(true);
+    if (saved === 'light' || saved === 'platinum') {
+      setTheme(saved);
     }
   }, []);
 
-  const toggleTheme = () => {
-    document.body.classList.toggle('light-mode');
-    const light = document.body.classList.contains('light-mode');
-    localStorage.setItem('theme', light ? 'light' : 'dark');
-    setIsLight(light);
+  const cycleTheme = () => {
+    const next = THEME_CYCLE[(THEME_CYCLE.indexOf(theme) + 1) % THEME_CYCLE.length];
+
+    document.body.classList.toggle('light-mode', next === 'light');
+    if (next === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.setAttribute('data-theme', next);
+    }
+
+    localStorage.setItem('theme', next);
+    setTheme(next);
   };
 
   const closeMenu = () => setMenuOpen(false);
@@ -113,8 +125,12 @@ export default function Header() {
         </a>
       </div>
 
-      <button id="theme-toggle" aria-label="Toggle light/dark mode" onClick={toggleTheme}>
-        <i className={isLight ? 'fas fa-moon' : 'fas fa-sun'}></i>
+      <button
+        id="theme-toggle"
+        aria-label={`Switch to ${THEME_CYCLE[(THEME_CYCLE.indexOf(theme) + 1) % THEME_CYCLE.length]} theme`}
+        onClick={cycleTheme}
+      >
+        <i className={`fas ${THEME_ICON[theme]}`}></i>
       </button>
 
       <div

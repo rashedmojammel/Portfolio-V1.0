@@ -39,6 +39,7 @@ const LAYERS = [
   { id: 'near', shadows: buildStars(60, 24680, 1), drift: 80, twinkle: 4 },
 ]
 
+
 const CSS = `
 .starfield {
   position: fixed;
@@ -75,6 +76,7 @@ const CSS = `
   50%      { opacity: 0.55; }
 }
 [data-theme='light'] .starfield__layer,
+[data-theme='platinum-light'] .starfield__layer,
 .light-theme .starfield__layer {
   opacity: 0.2;
   filter: invert(1);

@@ -1,0 +1,294 @@
+
+/* ═══════════════════════════════════════════════════
+   PLATINUM THEME
+   Near-monochrome. Everything scoped under [data-theme]
+   so it never touches the dark/light styling in style2.css.
+
+   Coverage note: style2.css hardcodes the gold accent as
+   rgba(201,168,76,...) directly in ~100+ places (loader,
+   nav underline, card hover glows, cursor, scroll progress,
+   back-to-top, etc) instead of through --gold. Re-tinting
+   every one of those wasn't worth it for effects nobody
+   consciously registers as "still gold" — this file covers
+   the 12 custom properties (which cascades to most borders/
+   text/backgrounds automatically) plus the surfaces a visitor
+   actually notices: the header bar, the section-label
+   watermark, the theme-toggle button, the skill-orbit rings,
+   and the AI chat widget (a persistent floating element).
+═══════════════════════════════════════════════════ */
+
+[data-theme='platinum'] {
+  --bg:          #0E0E0F;
+  --bg-card:     #191A1C;
+  --bg-elevated: #212225;
+  /* style2.css has 4 background tiers; the given palette only
+     specifies 3 (bg/surface/surface-elevated). Interpolated a
+     4th, lighter still, continuing the same step size. */
+  --surface:     #28292D;
+
+  --border:      rgba(240, 240, 238, 0.10);
+  /* Not given directly — derived the same way style2.css derives
+     it elsewhere: --gold at 30% alpha (matches --gold-dim below
+     being --gold at 10%, the existing convention in style2.css). */
+  --border-gold: rgba(142, 145, 150, 0.30);
+
+  --gold:        #8E9196;
+  --gold-light:  #A9ACB1;
+  --gold-dim:    rgba(142, 145, 150, 0.10);
+
+  --white:       #F0F0EE;
+  --text:        #A8A9AC;
+  /* Given #74767B fails WCAG AA here: 4.25:1 on --bg, 3.83:1 on
+     --surface (need 4.5:1). Lightened to the nearest value that
+     clears 4.5:1 against the harder case (--surface) with a
+     small safety margin: 4.66:1 on --surface, 5.16:1 on --bg. */
+  --muted:       #82848A;
+}
+
+/* ── Header bar background is hardcoded to the dark theme's
+   --bg hex in style2.css (not var(--bg)) ── */
+[data-theme='platinum'] #header {
+  background: rgba(14, 14, 15, 0.8);
+}
+
+/* ── Theme toggle button: everything else is var()-driven and
+   remaps automatically; only the hover glow is hardcoded ── */
+[data-theme='platinum'] #theme-toggle:hover {
+  box-shadow: 0 0 16px rgba(142, 145, 150, 0.3);
+}
+
+/* ── Section watermark, hardcoded to white regardless of --white ── */
+[data-theme='platinum'] .section-label {
+  color: rgba(240, 240, 238, 0.025);
+}
+
+/* ── Skill-orbit rings (Hero) ── */
+[data-theme='platinum'] .skills-orb-container::before {
+  border-color: rgba(142, 145, 150, 0.12);
+}
+[data-theme='platinum'] .skills-orb-container::after {
+  border-color: rgba(142, 145, 150, 0.07);
+}
+
+/* ── AI chat widget (floating FAB + popup) ──
+   Faithful 1:1 substitution of every rgba(201,168,76,x) in the
+   widget's dark base for rgba(142,145,150,x), same alpha, same
+   everything else. The two @keyframes that embed the gold glow
+   (aiFabPulse, aiAvatarPulse) aren't re-declared — animation-name
+   isn't selector-scopable, so the idle pulse keeps a faint gold
+   tint. Everything static/hover is covered. */
+[data-theme='platinum'] .ai-fab {
+  border-color: rgba(142, 145, 150, 0.35);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.45), 0 0 0 1px rgba(142, 145, 150, 0.1), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+[data-theme='platinum'] .ai-fab:hover {
+  border-color: rgba(142, 145, 150, 0.6);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 30px rgba(142, 145, 150, 0.2), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+[data-theme='platinum'] .ai-fab-icon {
+  box-shadow: 0 0 16px rgba(142, 145, 150, 0.5), 0 0 0 3px rgba(142, 145, 150, 0.12);
+}
+[data-theme='platinum'] .ai-fab:hover .ai-fab-icon {
+  box-shadow: 0 0 24px rgba(142, 145, 150, 0.7), 0 0 0 4px rgba(142, 145, 150, 0.18);
+}
+[data-theme='platinum'] .ai-fab-pulse {
+  box-shadow: 0 0 6px rgba(142, 145, 150, 0.8);
+}
+[data-theme='platinum'] .ai-popup {
+  border-color: rgba(142, 145, 150, 0.2);
+  box-shadow:
+    0 32px 80px rgba(0,0,0,0.7),
+    0 0 0 1px rgba(255,255,255,0.03),
+    inset 0 1px 0 rgba(255,255,255,0.06),
+    0 0 60px rgba(142, 145, 150, 0.06);
+}
+[data-theme='platinum'] .ai-popup::before {
+  background: radial-gradient(circle, rgba(142, 145, 150, 0.12) 0%, transparent 70%);
+}
+[data-theme='platinum'] .ai-popup::after {
+  background: radial-gradient(circle, rgba(142, 145, 150, 0.07) 0%, transparent 70%);
+}
+[data-theme='platinum'] .ai-popup-header {
+  border-bottom-color: rgba(142, 145, 150, 0.12);
+  background: linear-gradient(135deg, rgba(142, 145, 150, 0.08) 0%, rgba(255,255,255,0.02) 100%);
+}
+[data-theme='platinum'] .ai-popup-header::before {
+  background: linear-gradient(90deg, transparent, rgba(142, 145, 150, 0.5), transparent);
+}
+[data-theme='platinum'] .ai-popup-avatar {
+  box-shadow: 0 0 20px rgba(142, 145, 150, 0.4), 0 0 0 3px rgba(142, 145, 150, 0.15);
+}
+[data-theme='platinum'] .ai-popup-close {
+  border-color: rgba(142, 145, 150, 0.2);
+}
+[data-theme='platinum'] .ai-popup-close:hover {
+  border-color: rgba(142, 145, 150, 0.5);
+  background: rgba(142, 145, 150, 0.1);
+}
+[data-theme='platinum'] .ama-suggestions {
+  border-bottom-color: rgba(142, 145, 150, 0.08);
+}
+[data-theme='platinum'] .ama-suggestion-btn {
+  border-color: rgba(142, 145, 150, 0.18);
+}
+[data-theme='platinum'] .ama-suggestion-btn:hover {
+  border-color: rgba(142, 145, 150, 0.5);
+  background: rgba(142, 145, 150, 0.1);
+  box-shadow: 0 4px 16px rgba(142, 145, 150, 0.15);
+}
+[data-theme='platinum'] .ama-messages {
+  scrollbar-color: rgba(142, 145, 150, 0.2) transparent;
+}
+[data-theme='platinum'] .ama-messages::-webkit-scrollbar-thumb {
+  background: rgba(142, 145, 150, 0.2);
+}
+[data-theme='platinum'] .ama-bubble-avatar {
+  background: linear-gradient(135deg, rgba(142, 145, 150, 0.3), rgba(169, 172, 177, 0.15));
+  border-color: rgba(142, 145, 150, 0.3);
+  box-shadow: 0 0 10px rgba(142, 145, 150, 0.15);
+}
+[data-theme='platinum'] .ama-bubble-user .ama-bubble-body {
+  box-shadow: 0 4px 20px rgba(142, 145, 150, 0.35);
+}
+[data-theme='platinum'] .ama-dots span {
+  background: rgba(142, 145, 150, 0.5);
+}
+[data-theme='platinum'] .ama-input-wrap {
+  border-top-color: rgba(142, 145, 150, 0.1);
+}
+[data-theme='platinum'] .ama-input-row {
+  border-color: rgba(142, 145, 150, 0.2);
+}
+[data-theme='platinum'] .ama-input-row:focus-within {
+  border-color: rgba(142, 145, 150, 0.5);
+  box-shadow: 0 0 0 3px rgba(142, 145, 150, 0.08), 0 0 20px rgba(142, 145, 150, 0.1);
+}
+[data-theme='platinum'] .ama-input-icon {
+  color: rgba(142, 145, 150, 0.5);
+}
+[data-theme='platinum'] #ama-send-btn {
+  box-shadow: 0 4px 16px rgba(142, 145, 150, 0.35);
+}
+[data-theme='platinum'] #ama-send-btn:hover {
+  box-shadow: 0 6px 24px rgba(142, 145, 150, 0.6);
+}
+
+
+/* ═══════════════════════════════════════════════════
+   PLATINUM — LIGHT COMPANION
+   NOT wired into the toggle. The current toggle switches one
+   flat light/dark axis for the whole site, not a light variant
+   per theme, so there's no third UI state that reaches this
+   selector today. Included as ready-to-use scaffolding for if
+   the toggle ever grows a 4th state or a separate light switch.
+═══════════════════════════════════════════════════ */
+
+[data-theme='platinum-light'] {
+  --bg:          #F2F2F0;
+  --bg-card:     #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  /* Same 3-vs-4-tier gap as the dark variant; interpolated. */
+  --surface:     #F7F7F5;
+
+  --border:        rgba(0, 0, 0, 0.10);
+  --border-strong: rgba(0, 0, 0, 0.18);
+  --border-gold:   rgba(106, 109, 116, 0.30);
+
+  /* Given #6E7176 is 4.37:1 on --bg — just under the 4.5:1 bar
+     when used as small/bold text (section-eyebrow, CTAs), the
+     same way --gold is used as text elsewhere in this design.
+     Darkened slightly: 4.62:1 on --bg, 5.18:1 on --surface. */
+  --gold:        #6A6D74;
+  --gold-light:  #55575B;
+  --gold-hover:  #55575B;
+  --gold-dim:    rgba(106, 109, 116, 0.10);
+
+  --white:       #1A1A1C;
+  --text:        #55575B;
+  /* Given #85878C is 3.21:1 on --bg / 3.59:1 on --surface — fails
+     4.5:1. Darkened to clear the harder case (--bg, since it's
+     the darker of the two surfaces here): 4.98:1 on --bg, 5.58:1
+     on --surface. */
+  --muted:       #656870;
+}
+
+[data-theme='platinum-light'] body::after {
+  opacity: 0.2;
+}
+
+[data-theme='platinum-light'] #header {
+  background: rgba(242, 242, 240, 0.85);
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme='platinum-light'] .section-label {
+  color: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme='platinum-light'] .skills-orb-container::before {
+  border-color: rgba(110, 113, 118, 0.15);
+}
+[data-theme='platinum-light'] .skills-orb-container::after {
+  border-color: rgba(110, 113, 118, 0.08);
+}
+
+[data-theme='platinum-light'] .ai-fab {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(110, 113, 118, 0.4);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 0 20px rgba(110, 113, 118, 0.1);
+}
+[data-theme='platinum-light'] .ai-fab-label {
+  color: #55575B;
+}
+[data-theme='platinum-light'] .ai-popup {
+  background: rgba(255, 255, 255, 0.8);
+  border-color: rgba(110, 113, 118, 0.2);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+[data-theme='platinum-light'] .ai-popup-header {
+  background: rgba(110, 113, 118, 0.05);
+}
+[data-theme='platinum-light'] .ai-popup-name {
+  color: #1A1A1C;
+}
+[data-theme='platinum-light'] .ai-popup-close {
+  background: rgba(0,0,0,0.04);
+  border-color: rgba(0,0,0,0.1);
+  color: #666;
+}
+[data-theme='platinum-light'] .ai-popup-close:hover {
+  background: rgba(110, 113, 118, 0.1);
+  border-color: rgba(110, 113, 118, 0.3);
+  color: #333;
+}
+[data-theme='platinum-light'] .ama-suggestion-btn {
+  background: rgba(0,0,0,0.04);
+  border-color: rgba(110, 113, 118, 0.25);
+  color: #444;
+}
+[data-theme='platinum-light'] .ama-suggestion-btn:hover {
+  background: rgba(110, 113, 118, 0.1);
+  color: #111;
+}
+[data-theme='platinum-light'] .ama-input-row {
+  background: rgba(0,0,0,0.04);
+  border-color: rgba(110, 113, 118, 0.25);
+}
+[data-theme='platinum-light'] #ama-input {
+  color: #111;
+}
+[data-theme='platinum-light'] #ama-input::placeholder {
+  color: #aaa;
+}
+[data-theme='platinum-light'] .ama-bubble-bot .ama-bubble-body {
+  background: rgba(0,0,0,0.04);
+  border-color: rgba(0,0,0,0.07);
+  color: #333;
+}
+[data-theme='platinum-light'] .ama-bubble-bot .ama-bubble-body strong {
+  color: #111;
+}
+[data-theme='platinum-light'] .ama-input-wrap {
+  background: rgba(0,0,0,0.02);
+  border-top-color: rgba(0,0,0,0.07);
+}
