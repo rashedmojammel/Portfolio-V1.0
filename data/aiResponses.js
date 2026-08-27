@@ -1,64 +1,71 @@
-
 export const RESPONSES = [
   {
     keys: ['skill', 'tech', 'know', 'stack', 'language', 'tool', 'expertise', 'good at', 'proficient'],
-    answer: `My core skills span both software and hardware:\n\n**Frontend:** HTML, CSS, JavaScript, Tailwind CSS, DaisyUI\n**Backend/DB:** PHP, MySQL\n**Languages:** C, C++, Python\n**Hardware/IoT:** Arduino, Embedded Systems, RF Modules, Circuit Design\n**Tools:** Git, GitHub, OpenGL\n\nI'm especially passionate about AI integration and building clean, human-centered UIs. 🚀`,
+    answer: `My core tech stack:\n\n**Frontend:** React.js, Next.js, JavaScript, TypeScript, HTML5, CSS3, Tailwind CSS, Bootstrap\n**Backend:** Node.js, Express.js, NestJS, ASP.NET Core (.NET)\n**Databases:** MongoDB, PostgreSQL, MySQL, SQL Server\n**Languages:** JavaScript, TypeScript, Java, C++, PHP\n**Tools:** Git, GitHub, Docker, Postman, Vercel, VS Code, Figma, Notion\n\nI'm especially focused on full-stack development — REST API design, authentication systems, and building production-ready apps end to end. 🚀`,
   },
   {
     keys: ['project', 'work', 'built', 'made', 'portfolio', 'app', 'application', 'system'],
-    answer: `Here are my notable projects:\n\n**Payoo Mobile Wallet** — 40+ fintech features (send money, QR pay, budgeting) using HTML/Tailwind/JS. Live at easypayoo.netlify.app 🔗\n\n**Hostel Management System** — Full web app with PHP/MySQL for room booking, payments & admin dashboard.\n\n**Smart IoT Plant Care** — Arduino system that monitors soil, temperature & automates watering.\n\n**Dhaka City View** — Cinematic C++/OpenGL visual project capturing Dhaka's culture.\n\n**Wireless Transmitter** — Hardware RF data transmitter using embedded systems.`,
+    answer: `Here are my notable projects:\n\n**Fable — Digital Ebook Sharing Platform** — Production-ready platform with 18 REST API endpoints across 6 MongoDB collections, role-based access control, and Stripe payments. Built with Next.js, Express, MongoDB.\n\n**PetNest — Pet Adoption Platform** — Full-stack marketplace covering the complete listing-to-adoption workflow, with scalable REST APIs and a reusable component library.\n\n**RoomFinder — Room & Apartment Rental Marketplace** — Decoupled Next.js + Express/MongoDB app with JWT-secured APIs, role-based dashboards, booking/review/notification systems, and a Recharts analytics dashboard.\n\nAll deployed and live — check the GitHub links on each project card! 🔗`,
   },
   {
-    keys: ['payoo', 'wallet', 'fintech', 'mobile wallet'],
-    answer: `Payoo is my proudest project — a full mobile wallet simulation inspired by Bangladeshi fintech apps like bKash. It has 40+ features including send money, add money, bill payments, mobile recharge, QR payments, budgeting tools, and financial calculators. Everything runs on localStorage — no backend needed! You can try it live at **easypayoo.netlify.app** 🎉`,
+    keys: ['fable', 'ebook', 'digital library', 'reading'],
+    answer: `**Fable** is a digital ebook sharing platform I built end to end — from system design to deployment. It has 18 REST API endpoints across 6 MongoDB collections, role-based access control, secure authentication built from scratch, server-side rendering for performance, and Stripe integration for payments and monetization. Built with Next.js, Node.js, Express, and MongoDB. 📚`,
   },
   {
-    keys: ['iot', 'plant', 'arduino', 'hardware', 'embedded', 'wireless', 'transmitter'],
-    answer: `I love hardware projects! My **Smart IoT Plant Care System** uses Arduino to monitor soil moisture, temperature, humidity, and light levels — it sends alerts and automates watering automatically. I also built a **Wireless RF Transmitter** demonstrating signal communication between devices without physical connections. These projects taught me embedded C++ and circuit design deeply. ⚡`,
+    keys: ['petnest', 'pet', 'adoption', 'animal'],
+    answer: `**PetNest** is a full-stack pet adoption marketplace I designed from the database schema up through the UI. It supports the complete listing-to-adoption workflow, with scalable REST APIs and MongoDB schemas built to handle growing listing volume without rework. I also built a reusable component library that sped up later feature development. 🐾`,
+  },
+  {
+    keys: ['roomfinder', 'room', 'apartment', 'rental', 'housing'],
+    answer: `**RoomFinder** is a room and apartment rental marketplace with a decoupled architecture — Next.js frontend, Express + MongoDB backend, connected through JWT-secured REST APIs. It includes cross-service JWT authentication, admin-moderated listing approval, booking/review/notification systems, a Recharts analytics dashboard, imgbb image uploads, and Nodemailer email verification. Deployed on Vercel. 🏠`,
   },
   {
     keys: ['education', 'study', 'university', 'college', 'school', 'degree', 'aiub', 'student', 'cgpa', 'academic'],
-    answer: `I'm currently pursuing my **B.Sc. in Computer Science & Engineering** at AIUB (American International University-Bangladesh), enrolled since 2023.\n\nBefore that:\n• **HSC** — Hathazari Govt. College (2021)\n• **SSC** — Wadudia High School (2019)\n• **JSC** — Wadudia High School (2016)\n\nI'm passionate about applying what I learn in class to real-world projects. 🎓`,
+    answer: `I'm currently pursuing my **B.Sc. in Computer Science & Engineering** at AIUB (American International University-Bangladesh), 2023 to 2027 (expected).\n\nI'm also a member of the **IEEE AIUB Student Branch** and the **AIUB Robotic Crew**. I'm passionate about applying what I learn in class to real, production-ready projects. 🎓`,
   },
   {
     keys: ['hire', 'why you', 'why should', 'best candidate', 'value', 'offer', 'strength', 'unique', 'different'],
-    answer: `Great question! Here's why I'd be a strong addition to any team:\n\n✅ **Full-spectrum skills** — from frontend UI to IoT hardware\n✅ **Real project experience** — 6+ projects including a live fintech app\n✅ **Fast learner** — I pick up new frameworks and tools quickly\n✅ **Design-minded** — I care about how things look AND work\n✅ **Passionate** — I build things in my free time because I genuinely love it\n\nI bridge the gap between engineering and design — which is rare. 💡`,
+    answer: `Here's why I'd be a strong addition to any team:\n\n✅ **Full-stack range** — React/Next.js frontend to NestJS/Express backend, with real production deployments\n✅ **API & system design experience** — I've built REST APIs with role-based access, JWT auth, and payment integrations from scratch\n✅ **Real project experience** — multiple full-stack apps live on Vercel, not just tutorials\n✅ **Fast learner** — I pick up new frameworks and tools quickly\n✅ **Detail-oriented** — I care about performance, clean architecture, and UI polish equally\n\nI'm looking to bring that into a professional engineering team. 💡`,
   },
   {
     keys: ['goal', 'future', 'plan', 'looking for', 'job', 'intern', 'opportunity', 'career', 'aspire', 'dream'],
-    answer: `I'm actively looking for **internships or full-time roles** in software engineering, full-stack development, or AI/ML integration. My goal is to build intelligent, scalable products that solve real problems — especially in the fintech or tech space. I'm also passionate about learning system design and cloud technologies next. 🌟`,
+    answer: `I'm actively looking for a **Junior Software Engineer or Full Stack Developer role** where I can apply my skills in React, Next.js, NestJS, and PostgreSQL/MongoDB, and keep growing as an engineer in a professional environment. I'm especially interested in system design, software architecture, and building products that scale. 🌟`,
   },
   {
     keys: ['hobby', 'interest', 'free time', 'outside', 'fun', 'personal', 'passion', 'like to do'],
-    answer: `Outside of coding, I'm really into **creative videography** — I've made cinematic videos of Dhaka city which is actually one of my projects! I also enjoy graphic design, exploring new technology, and problem-solving challenges. I find that creative hobbies make me a better engineer because they train visual thinking and attention to detail. 🎥`,
+    answer: `Outside of coding, I'm into creative videography and design — I find that creative hobbies sharpen visual thinking and attention to detail, which carries directly into how I approach UI work. 🎥`,
   },
   {
     keys: ['contact', 'reach', 'email', 'message', 'connect', 'talk', 'collaborate', 'hire me'],
-    answer: `You can reach me through multiple channels:\n\n📧 Use the **Contact section** at the bottom of this page\n💼 **LinkedIn:** linkedin.com/in/rashed07\n🐙 **GitHub:** github.com/rashedmojammel\n📸 **Instagram:** instagram.com/rashed_mojammel\n\nI'm always open to interesting collaborations and opportunities! 🤝`,
+    answer: `You can reach me through multiple channels:\n\n📧 Use the **Contact section** at the bottom of this page\n💼 **LinkedIn:** linkedin.com/in/rashed07\n🐙 **GitHub:** github.com/rashedmojammel\n🌐 **Portfolio:** itsmerashed.vercel.app\n\nI'm always open to interesting collaborations and opportunities! 🤝`,
   },
   {
     keys: ['github', 'linkedin', 'instagram', 'facebook', 'social', 'profile', 'link'],
-    answer: `Here are my social and professional links:\n\n🐙 **GitHub:** github.com/rashedmojammel\n💼 **LinkedIn:** linkedin.com/in/rashed07\n📸 **Instagram:** instagram.com/rashed_mojammel\n🌐 **Live Project:** easypayoo.netlify.app\n\nFeel free to check out my code and connect! 🙌`,
+    answer: `Here are my professional links:\n\n🐙 **GitHub:** github.com/rashedmojammel\n💼 **LinkedIn:** linkedin.com/in/rashed07\n🌐 **Portfolio:** itsmerashed.vercel.app\n\nFeel free to check out my code and connect! 🙌`,
   },
   {
     keys: ['name', 'who are you', 'who is', 'about you', 'introduce', 'tell me about', 'yourself'],
-    answer: `Hi! I'm **Rashedul Alam** (most people call me Rashed) — a Software Engineer and CSE student at AIUB, Bangladesh. I'm passionate about bridging AI, design, and engineering to build intelligent, scalable solutions.\n\nI love both the creative side (UI/UX, videography) and the technical side (IoT, backend, AI) of building things. Ask me about my skills, projects, or anything else! 😊`,
+    answer: `Hi! I'm **Rashedul Alam** (most people call me Rashed) — a Software Engineer and final-year CSE student at AIUB, Bangladesh. I build full-stack web applications with React, Next.js, NestJS, and PostgreSQL/MongoDB, and I'm looking to bring that into a professional engineering role.\n\nAsk me about my skills, projects, or anything else! 😊`,
   },
   {
     keys: ['bangladesh', 'location', 'from', 'where', 'country', 'dhaka'],
-    answer: `I'm based in **Bangladesh** 🇧🇩 — specifically working and studying in the tech scene here. Bangladesh has a rapidly growing tech community and I'm excited to be part of it. My Payoo project is actually inspired by local fintech apps like bKash that are transforming how people in Bangladesh handle money!`,
+    answer: `I'm based in **Dhaka, Bangladesh** 🇧🇩. Bangladesh has a rapidly growing tech community and I'm excited to be part of it, building full-stack products alongside my studies.`,
   },
   {
-    keys: ['python', 'javascript', 'js', 'css', 'html', 'php', 'c++', 'cpp', 'mysql', 'tailwind'],
-    answer: `Yes, I work with that! My main programming languages are **C, C++, Python, and JavaScript**. For web development I use HTML/CSS/JS on the frontend with Tailwind CSS and DaisyUI for rapid styling, and PHP + MySQL on the backend. C++ is my go-to for hardware/IoT projects with Arduino and OpenGL. I enjoy learning new languages and pick them up quickly! 💻`,
+    keys: ['python', 'javascript', 'js', 'css', 'html', 'php', 'c++', 'cpp', 'mysql', 'tailwind', 'react', 'nextjs', 'nestjs', 'typescript'],
+    answer: `Yes, I work with that! My main languages are **JavaScript, TypeScript, Java, C++, and PHP**. On the frontend I use **React.js and Next.js** with Tailwind CSS/Bootstrap; on the backend I use **Node.js, Express.js, NestJS**, and **ASP.NET Core**. For databases I work with **MongoDB, PostgreSQL, MySQL, and SQL Server**. I enjoy learning new tools and pick them up quickly! 💻`,
   },
   {
-    keys: ['opengl', 'graphics', 'visual', 'animation', '3d', 'rendering'],
-    answer: `I've used **OpenGL with C++** for two projects — a Smart Calculator with visual graphics, and the Dhaka City View cinematic project which captures the architecture and culture of Dhaka through code-generated visuals. It's one of the most creative and challenging things I've built — combining art and engineering! 🎨`,
+    keys: ['certification', 'certificate', 'course', 'programming hero'],
+    answer: `I completed the **Complete Web Development Course** through Programming Hero (2026), covering full-stack development from frontend fundamentals through backend and databases. Check the **Certificates section** for the badge! 🏆`,
   },
   {
-    keys: ['video', 'youtube', 'cv', 'resume', 'videography', 'film', 'cinematic'],
-    answer: `I actually have a **Video CV on YouTube** that you can watch right below this section! It gives a much more personal look at my background and goals. I also create cinematic videos as a hobby — my Dhaka City View project is a great example of that creative side. 🎬`,
+    keys: ['language spoken', 'english', 'bangla', 'speak'],
+    answer: `I'm conversational in **English** and a native **Bangla** speaker. 🗣️`,
+  },
+  {
+    keys: ['ieee', 'robotic', 'club', 'extracurricular', 'activity'],
+    answer: `I'm a member of the **IEEE AIUB Student Branch** and the **AIUB Robotic Crew** — great communities for staying engaged with engineering beyond coursework. 🤖`,
   },
   {
     keys: ['hello', 'hi', 'hey', 'howdy', 'greetings', 'good morning', 'good afternoon', 'good evening', 'sup', 'yo'],
@@ -72,7 +79,7 @@ export const RESPONSES = [
 
 export const FALLBACK_RESPONSES = [
   `Hmm, I'm not sure about that specific topic! Try asking me about Rashedul's **skills**, **projects**, **education**, or **contact info**. 😊`,
-  `I don't have info on that, but I'd love to answer something else! Ask me about his **tech stack**, **projects like Payoo**, or **career goals**. 🤔`,
+  `I don't have info on that, but I'd love to answer something else! Ask me about his **tech stack**, **projects like Fable or RoomFinder**, or **career goals**. 🤔`,
   `That's outside what I know! I'm best at answering questions about Rashedul's **portfolio, skills, and background**. What would you like to know? 💡`,
 ];
 
