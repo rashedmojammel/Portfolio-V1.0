@@ -1,4 +1,5 @@
 'use client';
+import Icon from '@/components/ui/Icon';
 
 import { useState } from 'react';
 import Image from 'next/image';
@@ -28,7 +29,7 @@ export default function About() {
             alt="Rashedul Alam"
             width={480}
             height={600}
-            priority
+            loading="lazy"
           />
         </div>
       </Reveal>
@@ -63,7 +64,7 @@ export default function About() {
             <ul className="edu-list">
               {education.map((item) => (
                 <li key={item.id} className="edu-item" onClick={() => setActiveEdu(item)}>
-                  <div className="edu-icon"><i className={item.icon}></i></div>
+                  <div className="edu-icon"><Icon name={item.icon} /></div>
                   <div className="edu-body">
                     <strong>{item.title}</strong>
                     <span>{item.institution}</span>
@@ -81,7 +82,7 @@ export default function About() {
             <ul className="basic-skills-list">
               {basicSkills.map((s) => (
                 <li key={s.title}>
-                  <i className={s.icon}></i>
+                  <Icon name={s.icon} />
                   <div>
                     <strong>{s.title}</strong>
                     <span>{s.desc}</span>
@@ -97,7 +98,7 @@ export default function About() {
             <ul className="basic-skills-list">
               {softSkills.map((s) => (
                 <li key={s.title}>
-                  <i className={s.icon}></i>
+                  <Icon name={s.icon} />
                   <div>
                     <strong>{s.title}</strong>
                     <span>{s.desc}</span>
@@ -109,7 +110,7 @@ export default function About() {
         )}
 
         <a href={CV_PDF} className="btn btn-gold" target="_blank" rel="noopener noreferrer">
-          <i className="fas fa-file-alt"></i> My Resume
+          <Icon name="fas fa-file-alt" /> My Resume
         </a>
       </Reveal>
 

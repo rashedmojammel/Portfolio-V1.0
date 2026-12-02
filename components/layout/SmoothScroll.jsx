@@ -32,12 +32,15 @@ export default function SmoothScroll({ children }) {
     const reduceMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches
+    // Native touch momentum already feels right; Lenis adds a rAF loop and
+    // extra JS cost on mobile without improving the experience.
+    const touchOrMobile = window.matchMedia('(pointer: coarse)').matches ||
+      window.matchMedia('(max-width: 768px)').matches
 
-    // Your existing behaviour: skip smooth scroll entirely if asked to.
     // ScrollTrigger still registers so parallax can fall back to native scroll.
     gsap.registerPlugin(ScrollTrigger)
 
-    if (reduceMotion) {
+    if (reduceMotion || touchOrMobile) {
       ScrollTrigger.refresh()
       return
     }

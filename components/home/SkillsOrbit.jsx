@@ -1,3 +1,4 @@
+import Icon from '@/components/ui/Icon';
 import { orbitSkills } from '../../data/skillsOrbit';
 
 /**
@@ -9,7 +10,7 @@ export default function SkillsOrbit() {
   return (
     <div className="skills-orb-container" id="skills-orb-container">
       <div className="orbit-center">
-        <i className="fas fa-code"></i>
+        <Icon name="fas fa-code" />
       </div>
 
       {orbitSkills.map((skill) => {
@@ -30,7 +31,7 @@ export default function SkillsOrbit() {
               animationDirection: skill.dir === -1 ? 'reverse' : 'normal',
             }}
           >
-            <i className={skill.icon}></i>
+            <Icon name={skill.icon} />
             <span>{skill.label}</span>
           </div>
         );

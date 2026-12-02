@@ -1,3 +1,4 @@
+import Icon from '@/components/ui/Icon';
 import Image from 'next/image';
 import Reveal from '@/components/ui/Reveal';
 import { certificates } from '../../data/certificates';
@@ -25,6 +26,7 @@ export default function Certificates() {
                   src={cert.image}
                   alt={`${cert.title} certificate`}
                   fill
+                  loading="lazy"
                   className="cert-image"
                   sizes="(max-width: 768px) 100vw, 33vw"
                 />
@@ -34,7 +36,7 @@ export default function Certificates() {
             <h3>{cert.title}</h3>
             <p>{cert.desc}</p>
             <div className="cert-issuer">
-              <i className="fas fa-award"></i> {cert.issuer}
+              <Icon name="fas fa-award" /> {cert.issuer}
             </div>
           </Reveal>
         ))}

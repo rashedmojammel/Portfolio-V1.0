@@ -26,17 +26,14 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${dmSans.variable}`}>
-      <head>
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-      </head>
-      <body>
+    <html lang="en" className={`${cormorant.variable} ${dmSans.variable}`} suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <script
           // Runs before paint so the saved theme applies immediately —
           // otherwise the page always flashes dark first, since the real
           // theme is only known after Header's mount effect runs.
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='light'){document.body.classList.add('light-mode');document.documentElement.setAttribute('data-theme','light');}else if(t==='platinum'){document.documentElement.setAttribute('data-theme','platinum');}else{document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='light'){document.body.classList.add('light-mode');document.documentElement.setAttribute('data-theme','light');}else{document.documentElement.setAttribute('data-theme','dark');}}catch(e){}try{var r=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r){document.documentElement.classList.add('motion-ready');}}catch(e){}})();`,
           }}
         />
         <StarField  />

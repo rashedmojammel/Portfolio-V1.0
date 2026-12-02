@@ -1,4 +1,5 @@
 'use client';
+import Icon from '@/components/ui/Icon';
 
 import { useState } from 'react';
 import Reveal from '@/components/ui/Reveal';
@@ -68,11 +69,11 @@ export default function Contact() {
 
           <ul className="contact-info">
             <li>
-              <i className="fas fa-envelope"></i>
+              <Icon name="fas fa-envelope" />
               <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>
             </li>
             <li>
-              <i className="fas fa-phone"></i>
+              <Icon name="fas fa-phone" />
               <a href={`tel:${CONTACT_INFO.phone}`}>{CONTACT_INFO.phone}</a>
             </li>
           </ul>
@@ -80,7 +81,7 @@ export default function Contact() {
           <div className="contact-socials">
             {CONTACT_SOCIAL_LINKS.map((s) => (
               <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}>
-                <i className={s.icon}></i>
+                <Icon name={s.icon} />
               </a>
             ))}
           </div>
@@ -111,7 +112,7 @@ export default function Contact() {
 
             <button type="submit" className="btn btn-gold submit-btn" disabled={sending}>
               <span id="btn-text">
-                <i className={sending ? 'fas fa-spinner fa-spin' : 'fas fa-paper-plane'}></i>{' '}
+                <Icon name={sending ? 'fas fa-spinner fa-spin' : 'fas fa-paper-plane'} />{' '}
                 {sending ? 'Sending…' : 'Send Message'}
               </span>
             </button>

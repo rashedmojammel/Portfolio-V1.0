@@ -1,4 +1,5 @@
 'use client';
+import Icon from '@/components/ui/Icon';
 
 import { useEffect, useState } from 'react';
 
@@ -26,7 +27,7 @@ export default function BackToTop() {
       aria-label="Back to top"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
     >
-      <i className="fas fa-arrow-up"></i>
+      <Icon name="fas fa-arrow-up" />
     </button>
   );
 }

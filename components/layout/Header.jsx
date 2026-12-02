@@ -1,10 +1,27 @@
 'use client';
+import Icon from '@/components/ui/Icon';
 
 import { useEffect, useRef, useState } from 'react';
 import { NAV_LINKS, RESUME_PDF, CV_PDF } from '@/data/siteConfig';
 
-const THEME_CYCLE = ['dark', 'light', 'platinum'];
-const THEME_ICON = { dark: 'fa-sun', light: 'fa-gem', platinum: 'fa-moon' };
+const THEMES = ['dark', 'light'];
+const THEME_ICON = { dark: 'fa-sun', light: 'fa-moon' };
+
+function applyThemeToDocument(next) {
+  const theme = THEMES.includes(next) ? next : 'dark';
+
+  document.documentElement.setAttribute('data-theme', theme);
+  document.body.classList.toggle('light-mode', theme === 'light');
+
+  try {
+    localStorage.setItem('theme', theme);
+  } catch {
+    // Storage can be blocked (private mode / embedded preview). The theme
+    // still applies for this visit — don't let that break the button.
+  }
+
+  return theme;
+}
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -13,28 +30,18 @@ export default function Header() {
   const headerRef = useRef(null);
 
   // Sync React state to whatever the anti-flash inline script (in
-  // layout.js) already applied to the DOM before this mounted — it
-  // must not re-touch classList/dataset itself, or it'll race the
-  // script's own writes and can flip the theme back on fast reloads.
+  // layout.js) already applied to the DOM before this mounted. The DOM is
+  // the source of truth here — reading localStorage again could disagree
+  // with it when storage is blocked or the script fell back to dark.
   useEffect(() => {
-    const saved = localStorage.getItem('theme');
-    if (saved === 'light' || saved === 'platinum') {
-      setTheme(saved);
-    }
+    const applied = document.documentElement.getAttribute('data-theme');
+    if (THEMES.includes(applied)) setTheme(applied);
   }, []);
 
   const cycleTheme = () => {
-    const next = THEME_CYCLE[(THEME_CYCLE.indexOf(theme) + 1) % THEME_CYCLE.length];
-
-    document.body.classList.toggle('light-mode', next === 'light');
-    if (next === 'dark') {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    } else {
-      document.documentElement.setAttribute('data-theme', next);
-    }
-
-    localStorage.setItem('theme', next);
-    setTheme(next);
+    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = THEMES[(THEMES.indexOf(current) + 1) % THEMES.length];
+    setTheme(applyThemeToDocument(next));
   };
 
   const closeMenu = () => setMenuOpen(false);
@@ -116,21 +123,22 @@ export default function Header() {
         ))}
       </nav>
 
-      <div>
+      <div className="header-actions">
         <a href={RESUME_PDF} className="top-btn" target="_blank" rel="noopener noreferrer">
-          <i className="fas fa-download"></i> Resume
+          <Icon name="fas fa-download" /> Resume
         </a>
         <a href={CV_PDF} className="top-btn" target="_blank" rel="noopener noreferrer">
-          <i className="fas fa-download"></i> CV
+          <Icon name="fas fa-download" /> CV
         </a>
       </div>
 
       <button
         id="theme-toggle"
-        aria-label={`Switch to ${THEME_CYCLE[(THEME_CYCLE.indexOf(theme) + 1) % THEME_CYCLE.length]} theme`}
+        title={`Switch to ${THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]} theme`}
+        aria-label={`Switch to ${THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]} theme`}
         onClick={cycleTheme}
       >
-        <i className={`fas ${THEME_ICON[theme]}`}></i>
+        <Icon name={`fas ${THEME_ICON[theme]}`} />
       </button>
 
       <div

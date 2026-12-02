@@ -17,4 +17,14 @@ export const certificates = [
   image: 'https://i.ibb.co.com/vCzkWjQC/photo-2026-08-25-22-15-42.jpg',
   delay: 240,
 },
+{
+  year: '2026',
+  icon: 'fas fa-network-wired',
+  title: 'Networking Basics',
+  desc: 'Completed Cisco Networking Academy training covering networking fundamentals, network devices, IP addressing, protocols, wireless networking, and basic network troubleshooting.',
+  issuer: 'Cisco Networking Academy',
+  image: 'https://i.ibb.co.com/hFCypyQJ/Screenshot-From-2026-11-30-15-40-31.png',
+  link: 'https://www.credly.com/badges/526d4d99-ecd2-4278-84dd-6a9b7da5bb6c/linked_in?t=toy03y',
+  delay: 400,
+},
 ];

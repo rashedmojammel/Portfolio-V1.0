@@ -32,7 +32,6 @@ import {
   SiNumpy,
   SiPostman,
   SiVercel,
-  SiVisualstudiocode,
 } from 'react-icons/si';
 import { VscVscode } from 'react-icons/vsc';
 

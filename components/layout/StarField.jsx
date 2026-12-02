@@ -76,8 +76,7 @@ const CSS = `
   50%      { opacity: 0.55; }
 }
 [data-theme='light'] .starfield__layer,
-[data-theme='platinum-light'] .starfield__layer,
-.light-theme .starfield__layer {
+body.light-mode .starfield__layer {
   opacity: 0.2;
   filter: invert(1);
 }

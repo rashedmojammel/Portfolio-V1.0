@@ -1,3 +1,5 @@
+import Icon from '@/components/ui/Icon';
+import Image from 'next/image';
 import Reveal from '@/components/ui/Reveal';
 import { GITHUB_USERNAME } from '@/data/siteConfig';
 
@@ -33,8 +35,15 @@ export default async function GithubActivity() {
       <Reveal className="github-card">
         <div className="github-card-top">
           {profile?.avatar_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={profile.avatar_url} alt={GITHUB_USERNAME} className="github-avatar" />
+            <Image
+              src={profile.avatar_url}
+              alt={GITHUB_USERNAME}
+              width={84}
+              height={84}
+              className="github-avatar"
+              loading="lazy"
+              sizes="84px"
+            />
           )}
           <div className="github-card-info">
             <h3>@{GITHUB_USERNAME}</h3>
@@ -45,7 +54,7 @@ export default async function GithubActivity() {
               rel="noopener noreferrer"
               className="btn btn-outline"
             >
-              <i className="fab fa-github"></i> View Full Profile
+              <Icon name="fab fa-github" /> View Full Profile
             </a>
           </div>
         </div>
@@ -67,20 +76,27 @@ export default async function GithubActivity() {
       </Reveal>
 
       <Reveal className="github-charts" delay={100}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {/* Contribution Graph */}
-<img
-  className="github-contrib-graph"
-  src={`https://ghchart.rshah.org/${GITHUB_USERNAME}`}
-  alt="GitHub contribution graph"
-  loading="lazy"
-/>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        {/* Third-party SVGs: unoptimized so Next doesn't try to rasterize them,
+            but still get explicit dimensions and native lazy loading. */}
+        <Image
+          className="github-contrib-graph"
+          src={`https://ghchart.rshah.org/${GITHUB_USERNAME}`}
+          alt="GitHub contribution graph"
+          width={663}
+          height={104}
+          loading="lazy"
+          sizes="(max-width: 768px) 100vw, 420px"
+          unoptimized
+        />
+        <Image
           className="github-contrib-img"
           src={`https://github-readme-streak-stats.herokuapp.com/?user=${GITHUB_USERNAME}&hide_border=true&background=00000000&ring=c9a84c&fire=c9a84c&currStreakLabel=c9a84c&sideLabels=f2ede4&currStreakNum=f2ede4&sideNums=f2ede4&dates=8a8578`}
           alt="GitHub streak"
+          width={495}
+          height={195}
           loading="lazy"
+          sizes="(max-width: 768px) 100vw, 420px"
+          unoptimized
         />
       </Reveal>
     </section>

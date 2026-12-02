@@ -1,3 +1,4 @@
+import Icon from '@/components/ui/Icon';
 import Reveal from '@/components/ui/Reveal';
 import { renderBold } from '@/components/ui/textFormat';
 import { games, movies } from '../../data/hobbies';
@@ -16,7 +17,7 @@ export default function Hobbies() {
       <Reveal className="hobbies-grid">
         <div className="hobby-card hobby-card--wide">
           <div className="hobby-card-top">
-            <div className="hobby-icon"><i className="fas fa-gamepad"></i></div>
+            <div className="hobby-icon"><Icon name="fas fa-gamepad" /></div>
             <div>
               <h3>Gaming</h3>
               <p className="hobby-sub">How games sharpen my problem-solving skills</p>
@@ -31,7 +32,7 @@ export default function Hobbies() {
             {games.map((game) => (
               <div className="game-card" key={game.name}>
                 <div className="game-card-header">
-                  <div className={`game-icon ${game.iconCls}`}><i className={game.icon}></i></div>
+                  <div className={`game-icon ${game.iconCls}`}><Icon name={game.icon} /></div>
                   <div>
                     <h4>{game.name}</h4>
                     <span className="game-genre">{game.genre}</span>
@@ -48,7 +49,7 @@ export default function Hobbies() {
 
         <div className="hobby-card hobby-card--wide">
           <div className="hobby-card-top">
-            <div className="hobby-icon"><i className={movies.icon}></i></div>
+            <div className="hobby-icon"><Icon name={movies.icon} /></div>
             <div>
               <h3>{movies.title}</h3>
               <p className="hobby-sub">{movies.sub}</p>
@@ -57,7 +58,7 @@ export default function Hobbies() {
           <p>{renderBold(movies.desc)}</p>
           <div className="hobby-game-tags">
             {movies.tags.map((tag) => (
-              <span key={tag.label}><i className={tag.icon}></i> {tag.label}</span>
+              <span key={tag.label}><Icon name={tag.icon} /> {tag.label}</span>
             ))}
           </div>
         </div>

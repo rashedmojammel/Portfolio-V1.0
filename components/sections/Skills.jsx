@@ -4,6 +4,7 @@ import { skillCategories } from '../../data/skillsData';
 // import Reveal from '@/components/ui/Reveal';
 // import { skillCategories } from '@/data/skillsData';
 import Reveal from '../ui/Reveal';
+import SkillsMarquee from './SkillsMarquee';
 
 function handleShimmerMove(e) {
   const card = e.currentTarget;
@@ -22,6 +23,8 @@ export default function Skills() {
         <h2 className="section-title">Earned <em>Skills</em></h2>
         <p className="section-sub">Mastering Expertise — Showcasing Skills with Proficiency</p>
       </Reveal>
+
+      <SkillsMarquee />
 
       <Reveal className="skills-grid">
         {skillCategories.map((cat) => {

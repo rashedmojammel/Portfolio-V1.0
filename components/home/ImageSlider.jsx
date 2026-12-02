@@ -34,6 +34,7 @@ export default function ImageSlider() {
             alt="Rashedul Alam"
             fill
             priority={i === 0}
+            loading={i === 0 ? undefined : 'lazy'}
             sizes="(max-width: 768px) 90vw, 420px"
             style={{ objectFit: 'cover' }}
           />

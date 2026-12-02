@@ -1,5 +1,9 @@
 export const RESPONSES = [
   {
+    keys: ['experience', 'internship', 'intern', 'divine it', 'divine', 'system engineer', 'linux admin', 'linux server', 'infrastructure', 'where have you worked', 'work history'],
+    answer: `My professional experience is a **System Engineer Intern** role at **Divine IT Limited** in Dhaka, from **Oct 2026 – Dec 2026**.\n\nI administered Rocky Linux, Ubuntu, and Debian servers, configured Nginx reverse proxies and SSH hardening, and maintained network IP/MAC inventories. I migrated containerized cloud storage from ownCloud (MySQL) to Nextcloud (PostgreSQL) using Podman on Rocky Linux. I also managed PostgreSQL, MySQL, and MariaDB, wrote SQL data-correction queries for live PrismERP operations, and handled cross-OS workstation provisioning, hardware maintenance, and infrastructure troubleshooting.\n\nStack: Rocky Linux, Ubuntu, Nginx, Podman, PostgreSQL, MySQL, MariaDB, PrismERP, SSH, Linux Admin. 🛠️`,
+  },
+  {
     keys: ['skill', 'tech', 'know', 'stack', 'language', 'tool', 'expertise', 'good at', 'proficient'],
     answer: `My core tech stack:\n\n**Frontend:** React.js, Next.js, JavaScript, TypeScript, HTML5, CSS3, Tailwind CSS, Bootstrap\n**Backend:** Node.js, Express.js, NestJS, ASP.NET Core (.NET)\n**Databases:** MongoDB, PostgreSQL, MySQL, SQL Server\n**Languages:** JavaScript, TypeScript, Java, C++, PHP\n**Tools:** Git, GitHub, Docker, Postman, Vercel, VS Code, Figma, Notion\n\nI'm especially focused on full-stack development — REST API design, authentication systems, and building production-ready apps end to end. 🚀`,
   },

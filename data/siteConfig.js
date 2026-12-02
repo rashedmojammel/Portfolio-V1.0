@@ -5,12 +5,13 @@
 export const NAV_LINKS = [
   { href: '#home', label: 'Home' },
   { href: '#about', label: 'About' },
-  { href: '#academic', label: 'Academic' },
+  { href: '#experience', label: 'Experience' },
+  // { href: '#academic', label: 'Academic' }, // initially off with the Academic section
   { href: '#portfolio', label: 'Projects' },
   { href: '#skills', label: 'Skills' },
- 
+
   { href: '#certificates', label: 'Certificates' },
-  { href: '#hobbies', label: 'Hobbies' },
+  // { href: '#hobbies', label: 'Hobbies' }, // initially off with the Hobbies section
    { href: '#github', label: 'GitHub' },
   { href: '#contact', label: 'Contact' },
 ];
