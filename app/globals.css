@@ -23,3 +23,20 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* GitHub Section Light Mode Contrast Fix */
+body.light .github-card p,
+body.light .github-bio,
+[data-theme="light"] .github-card p,
+[data-theme="light"] .github-bio {
+  color: #3f3a32 !important;
+}
+
+body.light .github-stat-label,
+body.light .github-card span,
+[data-theme="light"] .github-stat-label,
+[data-theme="light"] .github-card span {
+  color: #5c5449 !important;
+  opacity: 1 !important;
+}
+

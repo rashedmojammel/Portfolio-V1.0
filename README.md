@@ -5,7 +5,6 @@ project with a component-based, maintainable folder structure. The visual
 design is untouched — `styles.css` and `theme-aurora.css` were carried over
 exactly as they were.
 
-## CI-CD Verified 
 
 ## 1. Setup
 
