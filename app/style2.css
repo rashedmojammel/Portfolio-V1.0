@@ -2148,6 +2148,7 @@ body.light-mode .acad-card-desc  { color: #555; }
   margin-top: 4px;
 }
 
+
 body.light-mode .acad-card { background: #fff; border-color: rgba(0,0,0,0.08); }
 body.light-mode .acad-card:hover { border-color: var(--border-gold); }
 body.light-mode .acad-card-title { color: #111; }
@@ -4531,3 +4532,4 @@ body.light-mode .experience-card,
   .skills-marquee { margin-bottom: 40px; }
   .marquee-group { gap: 26px; padding-right: 26px; }
 }
+

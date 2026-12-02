@@ -1,6 +1,7 @@
 import Icon from '@/components/ui/Icon';
 import Image from 'next/image';
 import Reveal from '@/components/ui/Reveal';
+import GithubStreakImage from '@/components/sections/GithubStreakImage';
 import { GITHUB_USERNAME } from '@/data/siteConfig';
 
 // Server Component — fetched at build/request time with a 1-hour cache
@@ -88,16 +89,7 @@ export default async function GithubActivity() {
           sizes="(max-width: 768px) 100vw, 420px"
           unoptimized
         />
-        <Image
-          className="github-contrib-img"
-          src={`https://github-readme-streak-stats.herokuapp.com/?user=${GITHUB_USERNAME}&hide_border=true&background=00000000&ring=c9a84c&fire=c9a84c&currStreakLabel=c9a84c&sideLabels=f2ede4&currStreakNum=f2ede4&sideNums=f2ede4&dates=8a8578`}
-          alt="GitHub streak"
-          width={495}
-          height={195}
-          loading="lazy"
-          sizes="(max-width: 768px) 100vw, 420px"
-          unoptimized
-        />
+        <GithubStreakImage username={GITHUB_USERNAME} />
       </Reveal>
     </section>
   );
