@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+
+  output :'standalone',
   images: {
     // Only the hosts the site actually uses. The previous `**` wildcard let
     // any origin be proxied through the image optimizer.
