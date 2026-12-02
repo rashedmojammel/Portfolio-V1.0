@@ -11,10 +11,7 @@
   --font-body: var(--font-dm-sans), sans-serif;
 }
 
-/* Respect the OS-level "reduce motion" setting for every CSS animation/
-   transition site-wide (orbit spin, loader bars, hover transitions, etc).
-   JS-driven effects (particles, custom cursor, Lenis) are gated separately
-   in their own components. */
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
