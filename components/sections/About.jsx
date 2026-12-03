@@ -94,7 +94,7 @@ export default function About() {
       <Reveal className="about-content" delay={100}>
         <p className="section-eyebrow" style={{ marginBottom: '0.2rem' }}>Who I Am</p>
         <h2 className="section-title" style={{ marginBottom: '0.65rem' }}>
-          System &amp; DevOps Engineer
+          System Engineer
         </h2>
 
         <p className="about-bio" style={{ marginBottom: '0.95rem', lineHeight: 1.6 }}>
