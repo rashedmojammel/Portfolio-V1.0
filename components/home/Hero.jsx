@@ -92,7 +92,7 @@ export default function Hero() {
         >
           <span data-hero-line style={{ display: 'inline-block' }}>
             <strong style={{ color: '#9A7424', fontWeight: 600 }}>
-              DevOps &amp; System Engineer
+              System Engineer Intern
             </strong>
             <span style={{ opacity: 0.5 }}> · </span>
             <span>Divine IT Limited</span>
