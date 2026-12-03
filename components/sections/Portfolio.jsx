@@ -11,6 +11,27 @@ import { projects } from '../../data/projects';
 
 const INITIAL_COUNT = 6;
 
+const SECTIONS = [
+  {
+    key: 'system',
+    label: 'DevOps & Systems',
+    title: 'DevOps & System Engineering',
+    sub: 'Production Linux infrastructure, CI/CD pipelines, containerization & internship work',
+  },
+  {
+    key: 'fullstack',
+    label: 'Full-Stack',
+    title: 'Full-Stack Applications',
+    sub: 'End-to-end web apps built with Next.js, TypeScript, ASP.NET & modern databases',
+  },
+  {
+    key: 'hardware',
+    label: 'Hardware, IoT & Graphics',
+    title: 'Hardware, IoT & Computer Graphics',
+    sub: 'Embedded systems, RF communication, IoT automation & C++ OpenGL simulations',
+  },
+];
+
 function tiltAllowed() {
   return (
     typeof window !== 'undefined' &&
@@ -80,8 +101,7 @@ function handleTiltLeave(event) {
   }
 }
 
-// Card thumbnail priority: YouTube video > screenshot image > plain "Live
-// Website" fallback (no image supplied at all).
+// Card thumbnail priority: YouTube video > screenshot image > category-specific fallback.
 function CardThumb({ project }) {
   if (project.youtubeId) {
     return (
@@ -94,7 +114,9 @@ function CardThumb({ project }) {
           sizes="(max-width: 768px) 100vw, 33vw"
           style={{ objectFit: 'cover' }}
         />
-        <div className="p-card-play"><Icon name="fas fa-play" /></div>
+        <div className="p-card-play">
+          <Icon name="fas fa-play" />
+        </div>
       </>
     );
   }
@@ -112,6 +134,24 @@ function CardThumb({ project }) {
     );
   }
 
+  if (project.category === 'system') {
+    return (
+      <div className="p-card-live-thumb">
+        <Icon name="fas fa-server" />
+        <span>System Architecture</span>
+      </div>
+    );
+  }
+
+  if (project.category === 'hardware') {
+    return (
+      <div className="p-card-live-thumb">
+        <Icon name="fas fa-microchip" />
+        <span>Hardware &amp; IoT</span>
+      </div>
+    );
+  }
+
   return (
     <div className="p-card-live-thumb">
       <Icon name="fas fa-globe" />
@@ -120,13 +160,65 @@ function CardThumb({ project }) {
   );
 }
 
+function ProjectCard({ project, onOpen }) {
+  const ctaLabel =
+    project.category === 'system' ? 'View Architecture' : 'View Project';
+
+  return (
+    <article
+      className="p-card"
+      role="button"
+      tabIndex={0}
+      aria-label={`View project: ${project.title}`}
+      data-cursor={ctaLabel}
+      data-card-reveal
+      onClick={() => onOpen(project)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onOpen(project);
+        }
+      }}
+      onMouseMove={handleTiltMove}
+      onMouseLeave={handleTiltLeave}
+    >
+      <div className="p-card-inner" data-tilt>
+        <div className="p-card-thumb">
+          <CardThumb project={project} />
+        </div>
+        <div className="p-card-body">
+          <span className="p-tag">{project.tag}</span>
+          <h3>{project.title}</h3>
+          <p>{project.cardDesc}</p>
+          <span className="p-card-cta">
+            {ctaLabel} <Icon name="fas fa-arrow-right" />
+          </span>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export default function Portfolio() {
   const [activeProject, setActiveProject] = useState(null);
-  const [showAll, setShowAll] = useState(false);
+  const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'system' | 'fullstack' | 'hardware'
+  const [expanded, setExpanded] = useState({
+    system: false,
+    fullstack: false,
+    hardware: false,
+  });
   const rootRef = useRef(null);
 
-  const visibleProjects = showAll ? projects : projects.slice(0, INITIAL_COUNT);
-  const hasMore = projects.length > INITIAL_COUNT;
+  const grouped = {
+    system: projects.filter((p) => p.category === 'system'),
+    fullstack: projects.filter((p) => (p.category || 'fullstack') === 'fullstack'),
+    hardware: projects.filter((p) => p.category === 'hardware'),
+  };
+
+  const visibleSections =
+    activeFilter === 'all'
+      ? SECTIONS
+      : SECTIONS.filter((sec) => sec.key === activeFilter);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -154,9 +246,11 @@ export default function Portfolio() {
 
     ScrollTrigger.refresh();
     return () => ctx.revert();
-  }, [visibleProjects.length]);
+  }, [activeFilter, expanded.system, expanded.fullstack, expanded.hardware]);
 
-  const openProject = (project) => setActiveProject(project);
+  const toggleSection = (key) => {
+    setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   return (
     <section className="portfolio" id="portfolio" ref={rootRef}>
@@ -164,60 +258,87 @@ export default function Portfolio() {
 
       <Reveal className="section-head">
         <p className="section-eyebrow">Portfolio</p>
-        <h2 className="section-title">My Amazing <em>Work</em></h2>
-        <p className="section-sub">Crafting Excellence — A Showcase of My Creative Journey</p>
+        <h2 className="section-title">
+          My Amazing <em>Work</em>
+        </h2>
+        <p className="section-sub">
+          Crafting Excellence — Infrastructure, Automation &amp; Full-Stack Engineering
+        </p>
       </Reveal>
 
-      <div className="portfolio-grid">
-        {visibleProjects.map((project) => (
-          <article
-            className="p-card"
-            key={project.id}
-            role="button"
-            tabIndex={0}
-            aria-label={`View project: ${project.title}`}
-            data-cursor="View Project"
-            data-card-reveal
-            onClick={() => openProject(project)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                openProject(project);
-              }
-            }}
-            onMouseMove={handleTiltMove}
-            onMouseLeave={handleTiltLeave}
+      {/* Category Filter Tabs */}
+      <div className="portfolio-tabs" role="tablist" aria-label="Project categories">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeFilter === 'all'}
+          className={`portfolio-tab ${activeFilter === 'all' ? 'is-active' : ''}`}
+          onClick={() => setActiveFilter('all')}
+        >
+          All ({projects.length})
+        </button>
+        {SECTIONS.map((sec) => (
+          <button
+            key={sec.key}
+            type="button"
+            role="tab"
+            aria-selected={activeFilter === sec.key}
+            className={`portfolio-tab ${activeFilter === sec.key ? 'is-active' : ''}`}
+            onClick={() => setActiveFilter(sec.key)}
           >
-            <div className="p-card-inner" data-tilt>
-              <div className="p-card-thumb">
-                <CardThumb project={project} />
-              </div>
-              <div className="p-card-body">
-                <span className="p-tag">{project.tag}</span>
-                <h3>{project.title}</h3>
-                <p>{project.cardDesc}</p>
-                <span className="p-card-cta">View Project <Icon name="fas fa-arrow-right" /></span>
-              </div>
-            </div>
-          </article>
+            {sec.label} ({grouped[sec.key].length})
+          </button>
         ))}
       </div>
 
-      {hasMore && (
-        <div className="portfolio-toggle-wrap">
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={() => setShowAll((v) => !v)}
-          >
-            {showAll ? (
-              <>Show Less <Icon name="fas fa-arrow-up" /></>
-            ) : (
-              <>View All Projects <Icon name="fas fa-arrow-right" /></>
+      {/* Section-by-Section Project Grids */}
+      {visibleSections.map((sec) => {
+        const items = grouped[sec.key];
+        if (!items.length) return null;
+
+        const isExpanded = expanded[sec.key];
+        const visibleItems = isExpanded ? items : items.slice(0, INITIAL_COUNT);
+        const hasMore = items.length > INITIAL_COUNT;
+
+        return (
+          <div className="portfolio-group" key={sec.key}>
+            <div className="portfolio-group-head">
+              <h3 className="portfolio-group-title">{sec.title}</h3>
+              <p className="portfolio-group-sub">{sec.sub}</p>
+            </div>
+
+            <div className="portfolio-grid">
+              {visibleItems.map((project) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  onOpen={setActiveProject}
+                />
+              ))}
+            </div>
+
+            {hasMore && (
+              <div className="portfolio-toggle-wrap">
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  onClick={() => toggleSection(sec.key)}
+                >
+                  {isExpanded ? (
+                    <>
+                      Show Less <Icon name="fas fa-arrow-up" />
+                    </>
+                  ) : (
+                    <>
+                      View All {sec.label} <Icon name="fas fa-arrow-right" />
+                    </>
+                  )}
+                </button>
+              </div>
             )}
-          </button>
-        </div>
-      )}
+          </div>
+        );
+      })}
 
       <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
     </section>

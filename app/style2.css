@@ -3155,6 +3155,56 @@ body.custom-cursor-active * { cursor: none !important; }
   border-radius: 100px;
 }
 
+.portfolio-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 3rem;
+}
+
+.portfolio-tab {
+  padding: 0.6rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(180, 130, 30, 0.3);
+  background: transparent;
+  color: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.portfolio-tab:hover {
+  border-color: #b4821e;
+}
+
+.portfolio-tab.is-active {
+  background: #b4821e;
+  border-color: #b4821e;
+  color: #fff;
+}
+
+.portfolio-group + .portfolio-group {
+  margin-top: 4.5rem;
+}
+
+.portfolio-group-head {
+  margin-bottom: 1.75rem;
+  border-left: 3px solid #b4821e;
+  padding-left: 1rem;
+}
+
+.portfolio-group-title {
+  font-size: 1.5rem;
+  margin: 0 0 0.25rem;
+}
+
+.portfolio-group-sub {
+  margin: 0;
+  opacity: 0.75;
+  font-size: 0.95rem;
+}
 /* ── Games Grid ──────────────────────────────────── */
 .hobby-games-grid {
   display: grid;
@@ -3310,6 +3360,35 @@ body.custom-cursor-active * { cursor: none !important; }
   text-transform: uppercase;
 }
 .hobby-photo-placeholder i { font-size: 1.2rem; }
+
+/* ১. কালো থাম্বনেইল বক্সের লেখা ও আইকন পরিষ্কার ও সুন্দর করার জন্য */
+.p-card-live-thumb {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  background: linear-gradient(135deg, #1a1814 0%, #2c261c 100%);
+  color: #e6c687; /* গোল্ডেন-ক্রিম টেক্সট কালার */
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.p-card-live-thumb i,
+.p-card-live-thumb svg {
+  font-size: 2rem;
+  color: #c99738;
+}
+
+/* ২. GSAP 3D Tilt-এ লেখা ঝাপসা হওয়া বন্ধ করার জন্য */
+.p-card-inner {
+  backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+  transform: translateZ(0);
+}
 
 /* ── Responsive ──────────────────────────────────── */
 @media (max-width: 1024px) {
