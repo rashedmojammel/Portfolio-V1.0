@@ -97,16 +97,22 @@ export default function About() {
           System Engineer
         </h2>
 
-        <p className="about-bio" style={{ marginBottom: '0.95rem', lineHeight: 1.6 }}>
-          I&apos;m <strong>Rashedul Alam</strong>, a final-year CSE undergraduate at AIUB and{' '}
-          <strong>System Engineer Intern at Divine IT Limited</strong>. With hands-on
-          experience in Linux administration, rootless containerization, CI/CD pipelines, and
-          full-stack engineering, I am seeking full-time{' '}
-          <strong>System Engineer or DevOps Engineer</strong> roles.
-        </p>
+         <p className="about-bio" style={{ marginBottom: '0.95rem', lineHeight: 1.6 }}>
+    I'm <strong>Rashedul Alam</strong>, a Computer Science undergraduate at
+    AIUB and <strong>System Engineer Intern at Divine IT Limited</strong>.
+    I focus on Linux system administration, infrastructure management,
+    virtualization, containerization, and application deployment.
+    My hands-on experience includes managing Rocky Linux environments,
+    working with Proxmox, Docker, Podman, Nginx, and building CI/CD
+    workflows. I bring a software engineering background that helps me
+    bridge application development and infrastructure operations.
+    I'm focused on building reliable, secure, and scalable systems
+    while pursuing opportunities in <strong>System Engineering,
+    Infrastructure Operations, and DevOps Engineering</strong>.
+  </p>
 
         {/* Compact 3-Column Highlights */}
-        <div
+        {/* <div
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(3, 1fr)',
@@ -136,7 +142,7 @@ export default function About() {
               B.Sc. CSE (AIUB)
             </span>
           </div>
-        </div>
+        </div> */}
 
         {/* Inline Animated Tabs + Resume Button */}
         <div

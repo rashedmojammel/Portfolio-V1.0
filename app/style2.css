@@ -2399,6 +2399,19 @@ body.light-mode .section-label {
   color: rgba(0,0,0,0.04);
 }
 
+/* GitHub stats: the default gold numbers and cream labels are tuned for the
+   dark card. On the light card the labels are nearly invisible, so use
+   darker tones with enough contrast on --bg-elevated. */
+body.light-mode .github-stat-num,
+[data-theme='light'] .github-stat-num {
+  color: #7a5208;
+}
+
+body.light-mode .github-stat-label,
+[data-theme='light'] .github-stat-label {
+  color: #5c5346;
+}
+
 body.light-mode #particle-canvas {
   opacity: 0.4;
 }

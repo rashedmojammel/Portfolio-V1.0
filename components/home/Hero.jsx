@@ -108,10 +108,13 @@ export default function Hero() {
             whiteSpace: 'normal',
           }}
         >
-          <span data-hero-line style={{ display: 'block' }}>
-            Automating Linux infrastructure, container pipelines, and scalable
-            full-stack systems — bridging DevOps reliability with clean engineering.
-          </span>
+          
+<span data-hero-line style={{ display: 'block' }}>
+  Building and automating Linux infrastructure, containerized
+  environments, and CI/CD pipelines — driving reliable,
+  scalable, and efficient infrastructure operations.
+</span>
+
         </p>
 
         {/* Social Links */}
@@ -140,7 +143,7 @@ export default function Hero() {
             gap: '0.85rem',
           }}
         >
-          <MagneticLink href="#projects" className="btn btn-gold" cursorLabel="Explore">
+          <MagneticLink href="#portfolio" className="btn btn-gold" cursorLabel="Explore">
             Explore Projects <Icon name="fas fa-arrow-right" />
           </MagneticLink>
 
