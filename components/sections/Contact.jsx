@@ -1,128 +1,119 @@
 'use client';
 import Icon from '@/components/ui/Icon';
-
 import { useState } from 'react';
 import Reveal from '@/components/ui/Reveal';
 import { CONTACT_INFO, CONTACT_SOCIAL_LINKS } from '../../data/siteConfig';
 
 export default function Contact() {
-  const [status, setStatus] = useState({ text: '', color: '' });
+  const [status, setStatus] = useState({ text: '', type: '' });
   const [sending, setSending] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
     if (sending) return;
-
     setSending(true);
-    setStatus({ text: '', color: '' });
-
+    setStatus({ text: '', type: '' });
     const form = e.target;
     const payload = Object.fromEntries(new FormData(form));
 
     try {
-      // Same origin now, so no-cors is gone — which means we can finally
-      // read the response and report real failures.
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-
       const data = await res.json();
-
       if (!res.ok) {
-        setStatus({
-          text: `✗ ${data.error ?? 'Something went wrong. Please try again.'}`,
-          color: '#e06c6c',
-        });
+        setStatus({ text: data.error || 'Something went wrong. Please try again.', type: 'error' });
         return;
       }
-
-      setStatus({
-        text: "✓ Message sent! I'll get back to you soon.",
-        color: 'var(--gold)',
-      });
+      setStatus({ text: "Message sent. I'll get back to you soon.", type: 'success' });
       form.reset();
     } catch {
-      setStatus({
-        text: '✗ Network error. Please check your connection or email me directly.',
-        color: '#e06c6c',
-      });
+      setStatus({ text: 'Network error. Please email me directly.', type: 'error' });
     } finally {
       setSending(false);
-      setTimeout(() => setStatus({ text: '', color: '' }), 6000);
     }
   }
 
   return (
-    <section className="contact" id="contact">
-      <div className="section-label">Contact</div>
-
-      <div className="contact-inner">
-        <Reveal className="contact-left">
-          <p className="section-eyebrow">Get In Touch</p>
-          <h2 className="section-title">Let&apos;s Work<br /><em>Together</em></h2>
-          <p className="contact-desc">
-            Have a project in mind or want to collaborate? Feel free to reach out —
-            I&apos;d love to hear from you.
-          </p>
-
-          <ul className="contact-info">
-            <li>
-              <Icon name="fas fa-envelope" />
-              <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>
-            </li>
-            <li>
-              <Icon name="fas fa-phone" />
-              <a href={`tel:${CONTACT_INFO.phone}`}>{CONTACT_INFO.phone}</a>
-            </li>
-          </ul>
-
-          <div className="contact-socials">
-            {CONTACT_SOCIAL_LINKS.map((s) => (
-              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}>
-                <Icon name={s.icon} />
-              </a>
-            ))}
+    <section className="section section-alt" id="contact">
+      <div className="container">
+        <div className="section-heading">
+          <div>
+            <p className="section-kicker">Contact</p>
+            <h2 className="section-title">Let&apos;s build something <em>reliable.</em></h2>
           </div>
-        </Reveal>
+          <p className="section-desc">
+            Open to System Engineer, DevOps, and infrastructure-focused opportunities.
+          </p>
+        </div>
 
-        <Reveal className="contact-right" delay={100}>
-          <form id="contact-form" onSubmit={handleSubmit} noValidate>
-            <div className="form-group">
-              <label htmlFor="name">Your Name</label>
-              <input type="text" id="name" name="name" placeholder="Rashedul Alam" required autoComplete="name" />
-            </div>
-            <div className="form-group">
-              <label htmlFor="email">Your Email</label>
-              <input type="email" id="email" name="email" placeholder="hello@example.com" required autoComplete="email" />
-            </div>
-            <div className="form-group">
-              <label htmlFor="message">Message</label>
-              {/* was missing `required` — the form could be submitted empty */}
-              <textarea id="message" name="message" rows={5} placeholder="Tell me about your project..." required></textarea>
-            </div>
+        <div className="contact-grid">
+          <Reveal>
+            <div className="contact-left">
+              <p className="contact-lead">
+                If you have a role, project, or collaboration in mind, I&apos;d be glad to hear from you.
+                I&apos;m especially interested in work involving Linux systems, automation, containers, and deployment.
+              </p>
 
-            {/* Honeypot. Bots fill it, people never see it. Not display:none —
-                some bots skip hidden fields. */}
-            <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
-              <label htmlFor="website">Website</label>
-              <input type="text" id="website" name="website" tabIndex={-1} autoComplete="off" />
+              <div className="contact-cards">
+                <a className="contact-card" href={`mailto:${CONTACT_INFO.email}`}>
+                  <div className="contact-card-icon"><Icon name="fas fa-envelope" /></div>
+                  <div>
+                    <p className="contact-card-label">Email</p>
+                    <p className="contact-card-value">{CONTACT_INFO.email}</p>
+                  </div>
+                </a>
+                <a className="contact-card" href={`tel:${CONTACT_INFO.phone}`}>
+                  <div className="contact-card-icon"><Icon name="fas fa-phone" /></div>
+                  <div>
+                    <p className="contact-card-label">Phone</p>
+                    <p className="contact-card-value">{CONTACT_INFO.phone}</p>
+                  </div>
+                </a>
+              </div>
+
+              <div className="contact-socials">
+                {CONTACT_SOCIAL_LINKS.map((s) => (
+                  <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className="social-btn">
+                    <Icon name={s.icon} />
+                  </a>
+                ))}
+              </div>
             </div>
+          </Reveal>
 
-            <button type="submit" className="btn btn-gold submit-btn" disabled={sending}>
-              <span id="btn-text">
-                <Icon name={sending ? 'fas fa-spinner fa-spin' : 'fas fa-paper-plane'} />{' '}
-                {sending ? 'Sending…' : 'Send Message'}
-              </span>
-            </button>
-
-            {/* aria-live so screen readers announce the result */}
-            <p id="form-msg" role="status" aria-live="polite" style={{ color: status.color }}>
-              {status.text}
-            </p>
-          </form>
-        </Reveal>
+          <Reveal delay={100}>
+            <form className="contact-form" onSubmit={handleSubmit}>
+              <div className="form-row">
+                <div className="field">
+                  <label htmlFor="name">Name</label>
+                  <input id="name" name="name" type="text" placeholder="Your name" required />
+                </div>
+                <div className="field">
+                  <label htmlFor="email">Email</label>
+                  <input id="email" name="email" type="email" placeholder="you@example.com" required />
+                </div>
+              </div>
+              <div className="field">
+                <label htmlFor="message">Message</label>
+                <textarea id="message" name="message" rows={6} placeholder="Tell me about the role or project..." required />
+              </div>
+              <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}>
+                <label htmlFor="website">Website</label>
+                <input type="text" id="website" name="website" tabIndex={-1} autoComplete="off" />
+              </div>
+              <div className="form-footer">
+                <button type="submit" className="btn btn-primary" disabled={sending}>
+                  <Icon name={sending ? 'fas fa-spinner fa-spin' : 'fas fa-paper-plane'} />
+                  {sending ? 'Sending...' : 'Send message'}
+                </button>
+                {status.text && <p className={`form-status ${status.type}`}>{status.text}</p>}
+              </div>
+            </form>
+          </Reveal>
+        </div>
       </div>
     </section>
   );

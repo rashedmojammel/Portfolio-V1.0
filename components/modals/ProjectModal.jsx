@@ -130,11 +130,13 @@ export default function ProjectModal({ project, onClose }) {
                   )
                 )}
               </div>
-              {project.links.map((link) => (
-                <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className="btn btn-gold">
-                  <Icon name={link.icon} /> {link.label}
-                </a>
-              ))}
+              <div className="modal-links">
+                {project.links.map((link) => (
+                  <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" className="btn btn-gold">
+                    <Icon name={link.icon} /> {link.label}
+                  </a>
+                ))}
+              </div>
             </div>
           </motion.div>
         </motion.div>

@@ -1,16 +1,12 @@
-/* Global stylesheet entry point. The site's design lives in style2.css. */
-@import './style2.css';
+/* Global stylesheet entry point */
+@import './tailwind.css';
+@import './redesign.css';
+@import './elias-host.css';
 
-
-/* Point the design system's font variables at the self-hosted fonts
-   loaded via next/font in app/layout.js (see --font-cormorant /
-   --font-dm-sans below), instead of the Google Fonts <link> tag that
-   used to load them. */
 :root {
   --font-display: var(--font-cormorant), Georgia, serif;
   --font-body: var(--font-dm-sans), sans-serif;
 }
-
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -21,12 +17,14 @@
   }
 }
 
-/* GitHub Section Light Mode Contrast Fix */
-body.light .github-card p,
-body.light .github-bio,
-[data-theme="light"] .github-card p,
-[data-theme="light"] .github-bio {
-  color: #3f3a32 !important;
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .portfolio-elias .ea-canvas {
+    --ea-portrait-left: max(calc(100cqw - 1220 * var(--ea-u)), 260px);
+  }
 }
-
-
+@media (min-width: 1024px) and (min-aspect-ratio: 2/4) {
+  .portfolio-elias .ea-portrait {
+    scale: 1.35;
+    transform-origin: 60% 100%;
+  }
+}

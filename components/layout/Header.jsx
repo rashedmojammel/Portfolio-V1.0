@@ -1,57 +1,16 @@
 'use client';
 import Icon from '@/components/ui/Icon';
-
-import { useEffect, useRef, useState } from 'react';
-import { NAV_LINKS, RESUME_PDF, CV_PDF } from '@/data/siteConfig';
-
-const THEMES = ['dark', 'light'];
-const THEME_ICON = { dark: 'fa-sun', light: 'fa-moon' };
-
-function applyThemeToDocument(next) {
-  const theme = THEMES.includes(next) ? next : 'dark';
-
-  document.documentElement.setAttribute('data-theme', theme);
-  document.body.classList.toggle('light-mode', theme === 'light');
-
-  try {
-    localStorage.setItem('theme', theme);
-  } catch {
-    // Storage can be blocked (private mode / embedded preview). The theme
-    // still applies for this visit — don't let that break the button.
-  }
-
-  return theme;
-}
+import { useEffect, useState } from 'react';
+import { NAV_LINKS, RESUME_PDF } from '@/data/siteConfig';
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [theme, setTheme] = useState('dark');
   const [activeHref, setActiveHref] = useState('#home');
-  const headerRef = useRef(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
 
-  // Sync React state to whatever the anti-flash inline script (in
-  // layout.js) already applied to the DOM before this mounted. The DOM is
-  // the source of truth here — reading localStorage again could disagree
-  // with it when storage is blocked or the script fell back to dark.
   useEffect(() => {
-    const applied = document.documentElement.getAttribute('data-theme');
-    if (THEMES.includes(applied)) setTheme(applied);
-  }, []);
-
-  const cycleTheme = () => {
-    const current = document.documentElement.getAttribute('data-theme') || 'dark';
-    const next = THEMES[(THEMES.indexOf(current) + 1) % THEMES.length];
-    setTheme(applyThemeToDocument(next));
-  };
-
-  const closeMenu = () => setMenuOpen(false);
-
-  // Active nav link on scroll + sticky header shadow.
-  // Section offsets are measured once (and on resize/load) instead of on
-  // every scroll event — reading offsetTop/offsetHeight per section per
-  // scroll frame was forcing a synchronous layout on every pixel of scroll.
-  useEffect(() => {
-    const sections = Array.from(document.querySelectorAll('section[id], div[id]'));
+    const sections = Array.from(document.querySelectorAll('section[id]'));
     let bounds = [];
 
     const measure = () => {
@@ -62,91 +21,80 @@ export default function Header() {
       }));
     };
 
-    const applyScrollState = () => {
-      const scrollY = window.scrollY;
-      const probe = scrollY + 100;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      setScrolled(y > 20);
+      setProgress(Math.min((y / max) * 100, 100));
+      const probe = y + 140;
       const active = bounds.find((b) => probe >= b.top && probe < b.bottom);
       if (active) setActiveHref(`#${active.id}`);
-      if (headerRef.current) {
-        headerRef.current.style.boxShadow = scrollY > 20 ? '0 4px 30px rgba(0,0,0,0.35)' : 'none';
-      }
-    };
-
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        applyScrollState();
-        ticking = false;
-      });
-    };
-
-    let resizeTimeout;
-    const onResize = () => {
-      clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(measure, 150);
     };
 
     measure();
-    applyScrollState();
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', measure);
     window.addEventListener('load', measure);
-
     return () => {
-      clearTimeout(resizeTimeout);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', measure);
       window.removeEventListener('load', measure);
     };
   }, []);
 
+  const close = () => setMenuOpen(false);
+
   return (
-    <header id="header" ref={headerRef}>
-      <a href="#home" className="logo">
-        <span className="logo-text">Rashed<em>.</em></span>
-      </a>
+    <header className={`site-header ${scrolled ? 'is-scrolled' : ''}`}>
+      <div className="header-progress" style={{ width: `${progress}%` }} aria-hidden="true" />
+      <div className="container header-inner">
+        <a href="#home" className="brand" aria-label="Go to homepage" onClick={close}>
+          <span className="brand-mark brand-mark-photo">
+            <img src="/img/Header_profile_photo.png" alt="Rashedul Alam" className="brand-mark-img" />
+          </span>
+          <span className="brand-name">
+            <span className="brand-title">Rashedul Alam</span>
+            <span className="brand-role">System Engineer &amp; DevOps</span>
+          </span>
+        </a>
 
-      <nav className={`navlist ${menuOpen ? 'open' : ''}`} id="navlist">
-        {NAV_LINKS.map((link) => (
-          <a
-            key={link.href}
-            href={link.href}
-            className={activeHref === link.href ? 'active' : ''}
-            onClick={closeMenu}
-          >
-            <span className="nav-bg"></span>
-            <span className="nav-line"></span>
-            {link.label}
+        <nav className={`site-nav ${menuOpen ? 'open' : ''}`} aria-label="Primary navigation">
+          {NAV_LINKS.map((link, index) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className={activeHref === link.href ? 'active' : ''}
+              onClick={close}
+            >
+              <span className="nav-index">{String(index + 1).padStart(2, '0')}</span>
+              <span>{link.label}</span>
+            </a>
+          ))}
+        </nav>
+
+        <div className="header-actions">
+          <span className="header-status">
+            <span className="status-dot" aria-hidden="true" />
+            Available
+          </span>
+          <a href={RESUME_PDF} className="btn btn-secondary header-resume" target="_blank" rel="noopener noreferrer">
+            <Icon name="fas fa-download" /> Resume
           </a>
-        ))}
-      </nav>
-
-      <div className="header-actions">
-        <a href={RESUME_PDF} className="top-btn" target="_blank" rel="noopener noreferrer">
-          <Icon name="fas fa-download" /> Resume
-        </a>
-        <a href={CV_PDF} className="top-btn" target="_blank" rel="noopener noreferrer">
-          <Icon name="fas fa-download" /> CV
-        </a>
-      </div>
-
-      <button
-        id="theme-toggle"
-        title={`Switch to ${THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]} theme`}
-        aria-label={`Switch to ${THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]} theme`}
-        onClick={cycleTheme}
-      >
-        <Icon name={`fas ${THEME_ICON[theme]}`} />
-      </button>
-
-      <div
-        className={`menu-toggle ${menuOpen ? 'open' : ''}`}
-        id="menu-toggle"
-        onClick={() => setMenuOpen((v) => !v)}
-      >
-        <span></span><span></span><span></span>
+          <a href="#contact" className="btn btn-primary header-contact" onClick={close}>
+            Let&apos;s talk <Icon name="fas fa-arrow-right" />
+          </a>
+          <button
+            type="button"
+            className={`menu-toggle ${menuOpen ? 'open' : ''}`}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <span />
+            <span />
+          </button>
+        </div>
       </div>
     </header>
   );

@@ -5,41 +5,42 @@ import { certificates } from '../../data/certificates';
 
 export default function Certificates() {
   return (
-    <section className="certificates" id="certificates">
-      <div className="section-label">Certs</div>
+    <section className="section section-alt" id="certificates">
+      <div className="container">
+        <div className="section-heading">
+          <div>
+            <p className="section-kicker">Credentials</p>
+            <h2 className="section-title">Certificates &amp; <em>learning.</em></h2>
+          </div>
+          <p className="section-desc">Verified training that supports my technical foundation.</p>
+        </div>
 
-      <Reveal className="section-head">
-        <p className="section-eyebrow">Credentials</p>
-        <h2 className="section-title">Certificates &amp; <em>Achievements</em></h2>
-        <p className="section-sub">Verified learning milestones and recognized accomplishments</p>
-      </Reveal>
-
-      <div className="cert-grid">
-        {certificates.map((cert) => (
-          <Reveal className="cert-card" delay={cert.delay} key={cert.title}>
-            <div className="cert-shimmer"></div>
-            <span className="cert-badge gold">{cert.year}</span>
-
-            {cert.image && (
-              <div className="cert-image-wrap">
-                <Image
-                  src={cert.image}
-                  alt={`${cert.title} certificate`}
-                  fill
-                  loading="lazy"
-                  className="cert-image"
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                />
-              </div>
-            )}
-
-            <h3>{cert.title}</h3>
-            <p>{cert.desc}</p>
-            <div className="cert-issuer">
-              <Icon name="fas fa-award" /> {cert.issuer}
-            </div>
-          </Reveal>
-        ))}
+        <div className="cert-grid">
+          {certificates.map((cert, i) => (
+            <Reveal key={cert.title} delay={i * 80} className="cert-reveal">
+              <article className="cert-card">
+                {cert.image && (
+                  <div className="cert-image-wrap">
+                    <Image src={cert.image} alt={`${cert.title} certificate`} fill className="cert-image" sizes="(max-width: 768px) 100vw, 33vw" />
+                  </div>
+                )}
+                <div className="cert-body">
+                  <div className="cert-meta">
+                    <span className="cert-year">{cert.year}</span>
+                    <span className="cert-issuer"><Icon name="fas fa-award" /> {cert.issuer}</span>
+                  </div>
+                  <h3>{cert.title}</h3>
+                  <p>{cert.desc}</p>
+                  {cert.link && (
+                    <a href={cert.link} target="_blank" rel="noopener noreferrer" className="text-link cert-link">
+                      View credential <Icon name="fas fa-arrow-up-right-from-square" />
+                    </a>
+                  )}
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );

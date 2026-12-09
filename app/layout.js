@@ -1,44 +1,64 @@
-import { Cormorant_Garamond, DM_Sans } from 'next/font/google';
 import './globals.css';
-import StarField from '@/components/layout/StarField';
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['300', '400', '600'],
-  style: ['normal', 'italic'],
-  variable: '--font-cormorant',
-  display: 'swap',
-});
-
-const dmSans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
-  variable: '--font-dm-sans',
-  display: 'swap',
-});
 
 export const metadata = {
-  title: 'Rashedul Alam — Portfolio',
+  metadataBase: new URL('https://itsmerashed.vercel.app'),
+  title: 'Rashedul Alam | System Engineer & DevOps Portfolio',
   description:
-    'Rashedul Alam — Software Engineer and CSE student at AIUB, Bangladesh. Full-stack, IoT & AI-driven projects.',
-  icons: { icon: '/img/Nh.png' },
+    'Rashedul Alam is a System Engineer Intern and CSE undergraduate focused on Linux infrastructure, DevOps automation, CI/CD, containerization, and full-stack product development.',
+  keywords: [
+    'Rashedul Alam',
+    'System Engineer',
+    'DevOps',
+    'Linux',
+    'Rocky Linux',
+    'Podman',
+    'Jenkins',
+    'CI/CD',
+    'Portfolio',
+    'Bangladesh',
+  ],
+  authors: [{ name: 'Rashedul Alam' }],
+  creator: 'Rashedul Alam',
+  icons: {
+    icon: '/img/Header_profile_photo.png',
+    shortcut: '/img/Header_profile_photo.png',
+    apple: '/img/Header_profile_photo.png',
+  },
+  openGraph: {
+    title: 'Rashedul Alam | System Engineer & DevOps Portfolio',
+    description:
+      'Professional portfolio showcasing Linux infrastructure, CI/CD pipelines, containerization, and full-stack engineering projects.',
+    url: 'https://itsmerashed.vercel.app',
+    siteName: 'Rashedul Alam Portfolio',
+    locale: 'en_US',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Rashedul Alam | System Engineer & DevOps Portfolio',
+    description:
+      'Linux infrastructure, DevOps automation, CI/CD, and full-stack engineering projects.',
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${dmSans.variable}`} suppressHydrationWarning>
-      <body suppressHydrationWarning>
-        <script
-          // Runs before paint so the saved theme applies immediately —
-          // otherwise the page always flashes dark first, since the real
-          // theme is only known after Header's mount effect runs.
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='light'){document.body.classList.add('light-mode');document.documentElement.setAttribute('data-theme','light');}else{document.documentElement.setAttribute('data-theme','dark');}}catch(e){}try{var r=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(!r){document.documentElement.classList.add('motion-ready');}}catch(e){}})();`,
-          }}
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600;700&family=Figtree:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@800;900&display=swap"
+          rel="stylesheet"
         />
-        <StarField  />
+      </head>
+      <body suppressHydrationWarning>
         {children}
-        </body>
+      </body>
     </html>
   );
 }

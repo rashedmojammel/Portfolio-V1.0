@@ -4,15 +4,17 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 
 const ROWS = [
-  ['Linux', 'Podman', 'Nginx', 'Next.js', 'PostgreSQL'],
-  ['PyTorch', 'Motion Design', 'TypeScript', 'React.js', 'Docker'],
+  ['Linux', 'Rocky Linux', 'Podman', 'Docker', 'Nginx', 'Jenkins', 'CI/CD'],
+  ['PostgreSQL', 'MySQL', 'Next.js', 'TypeScript', 'Node.js', 'Bash', 'Git'],
 ];
 
 function MarqueeGroup({ items, duplicate = false }) {
   return (
     <ul className="marquee-group" aria-hidden={duplicate ? 'true' : undefined}>
       {items.map((item) => (
-        <li className="marquee-item" key={item}>{item}</li>
+        <li className="marquee-item" key={`${item}-${duplicate ? 'dup' : 'main'}`}>
+          {item}
+        </li>
       ))}
     </ul>
   );
@@ -33,16 +35,8 @@ export default function SkillsMarquee() {
 
     // Each track holds two identical groups, so a -50% shift loops seamlessly.
     const tweens = [
-      gsap.fromTo(
-        tracks[0],
-        { xPercent: 0 },
-        { xPercent: -50, duration: 38, ease: 'none', repeat: -1 }
-      ),
-      gsap.fromTo(
-        tracks[1],
-        { xPercent: -50 },
-        { xPercent: 0, duration: 44, ease: 'none', repeat: -1 }
-      ),
+      gsap.fromTo(tracks[0], { xPercent: 0 }, { xPercent: -50, duration: 38, ease: 'none', repeat: -1 }),
+      gsap.fromTo(tracks[1], { xPercent: -50 }, { xPercent: 0, duration: 44, ease: 'none', repeat: -1 }),
     ];
 
     const setSpeed = (index, value) => {
@@ -66,9 +60,7 @@ export default function SkillsMarquee() {
     // Don't burn frames while the divider is off-screen.
     const observer = new IntersectionObserver(
       ([entry]) => {
-        tweens.forEach((tween) =>
-          entry.isIntersecting ? tween.resume() : tween.pause()
-        );
+        tweens.forEach((tween) => (entry.isIntersecting ? tween.resume() : tween.pause()));
       },
       { rootMargin: '120px' }
     );

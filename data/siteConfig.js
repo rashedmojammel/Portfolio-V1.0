@@ -13,7 +13,7 @@ export const NAV_LINKS = [
   { href: '#certificates', label: 'Certificates' },
   // { href: '#hobbies', label: 'Hobbies' }, // initially off with the Hobbies section
    { href: '#github', label: 'GitHub' },
-  { href: '#contact', label: 'Contact' },
+  // { href: '#contact', label: 'Contact' },
 ];
 
 // Add anywhere below your other exports:
