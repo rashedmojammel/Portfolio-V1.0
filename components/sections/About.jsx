@@ -1,132 +1,164 @@
 'use client';
 
+import Image from 'next/image';
 import Icon from '@/components/ui/Icon';
 import Reveal from '@/components/ui/Reveal';
-import { education } from '@/data/education';
-import { CV_PDF } from '../../data/siteConfig';
+import { CONTACT_INFO, CV_PDF } from '../../data/siteConfig';
 
-const FOCUS = [
+const TECHNICAL_FOCUS = [
   {
-    icon: 'fas fa-server',
-    title: 'Linux & Infrastructure',
-    text: 'Hands-on learning in Linux administration, server management, Nginx, firewalls, and system fundamentals.',
+    label: 'Linux & OS:',
+    items: ['Linux (RHEL/Ubuntu)', 'Bash', 'Nginx'],
   },
   {
-    icon: 'fas fa-code-branch',
-    title: 'DevOps & Automation',
-    text: 'Building practical knowledge of Docker, CI/CD pipelines, Git, and automated deployment workflows.',
+    label: 'DevOps & Cloud:',
+    items: ['Docker', 'CI/CD', 'AWS', 'Git'],
   },
   {
-    icon: 'fas fa-code',
-    title: 'Software Development',
-    text: 'A Computer Science background with experience in web development, backend systems, databases, and APIs.',
+    label: 'Databases & Tools:',
+    items: ['PostgreSQL', 'MySQL', 'Monitoring'],
   },
-];
-
-const SNAPSHOT = [
-  { icon: 'fas fa-briefcase', label: 'Current role', value: 'System Engineer Intern' },
-  { icon: 'fas fa-location-dot', label: 'Based in', value: 'Dhaka, Bangladesh' },
-  { icon: 'fas fa-bullseye', label: 'Focus', value: 'DevOps, Cloud & Linux' },
 ];
 
 export default function About() {
-  const mainEdu = education[0];
-
   return (
-    <section className="section section-alt" id="about">
+    <section className="section section-alt about-section" id="about">
       <div className="container">
-        <div className="section-heading">
+        <div className="section-heading about-heading">
           <div>
-            <p className="section-kicker">About Me</p>
-            <h2 className="section-title">
-              An aspiring engineer passionate about{' '}
-              <em>technology and infrastructure.</em>
+            <p className="section-kicker about-kicker">02 // ABOUT ME</p>
+            <h2 className="section-title about-title">
+              Bridging the space between application code &amp; <em>production systems.</em>
             </h2>
           </div>
-
-          <p className="section-desc">
-            A Computer Science student passionate about learning,
-            building practical projects, and developing the skills
-            needed to create reliable and scalable systems.
+          <p className="section-desc about-subheadline">
+            Final-semester Computer Science &amp; Engineering undergraduate at AIUB, dedicated to building
+            resilient, automated, and observable Linux &amp; cloud infrastructure.
           </p>
         </div>
 
         <div className="about-layout">
-          <Reveal className="about-story-card">
-            <p className="about-story-kicker">My story</p>
-            <p className="about-lead">
-              Hi, I&apos;m Rashedul Alam, a Computer Science and Engineering undergraduate at AIUB with a growing
-              interest in <strong>DevOps, Cloud Computing, and System Engineering.</strong>
-            </p>
+          <Reveal className="about-col about-col-left">
+            <div className="about-card about-profile-card">
+              <div className="about-portrait-frame">
+                <Image
+                  src="/img/Header_profile_photo.png"
+                  alt="Rashedul Alam portrait"
+                  fill
+                  sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 320px"
+                  className="about-portrait-img"
+                />
+                <div className="about-portrait-overlay" aria-hidden="true" />
+                <div className="about-availability-badge">
+                  <span className="about-availability-dot" aria-hidden="true" />
+                  <span>Open to Opportunities</span>
+                </div>
+              </div>
 
-            <p className="about-text">
-              I enjoy exploring how applications work behind the scenes, from Linux environments and server
-              administration to containerization and deployment. Through academic projects, personal labs, and my
-              System Engineer Internship at Divine IT Limited, I&apos;m gaining practical exposure to real-world
-              technologies and infrastructure.
-            </p>
+              <div className="about-profile-meta">
+                <div className="about-profile-meta-item">
+                  <Icon name="fas fa-location-dot" />
+                  <span>Based in Dhaka, Bangladesh</span>
+                </div>
+                <div className="about-profile-meta-item">
+                  <Icon name="fas fa-briefcase" />
+                  <span>System Engineer Intern</span>
+                </div>
+                <div className="about-profile-meta-item">
+                  <Icon name="fas fa-graduation-cap" />
+                  <span>CSE Undergraduate @ AIUB</span>
+                </div>
+                <div className="about-profile-meta-item">
+                  <Icon name="fas fa-building" />
+                  <span>Divine IT Limited</span>
+                </div>
+              </div>
 
-            <p className="about-text">
-              As an aspiring engineer, I believe in continuous learning, hands-on experimentation, and solving
-              problems through practical experience. I&apos;m currently focused on strengthening my Linux,
-              networking, Docker, CI/CD, and cloud engineering fundamentals while building projects that reflect
-              real-world scenarios.
-            </p>
-
-            <div className="about-actions">
-              <a href={CV_PDF} className="btn btn-primary" target="_blank" rel="noopener noreferrer">
-                <Icon name="fas fa-download" /> Download CV
-              </a>
-              <a href="#contact" className="btn btn-secondary">Get in touch</a>
+              <div className="about-profile-actions">
+                <a href={CV_PDF} className="btn btn-primary about-cv-btn" target="_blank" rel="noopener noreferrer">
+                  <Icon name="fas fa-download" /> Download CV
+                </a>
+                <a
+                  href={`mailto:${CONTACT_INFO.email}`}
+                  className="about-mail-btn"
+                  aria-label="Email Rashedul Alam"
+                  title="Email"
+                >
+                  <Icon name="fas fa-envelope" />
+                </a>
+              </div>
             </div>
           </Reveal>
 
-          <Reveal className="about-side-stack" delay={100}>
-            <div className="about-info-card about-snapshot-card">
-              <p className="about-card-label">At a glance</p>
-              <div className="about-snapshot-list">
-                {SNAPSHOT.map((item) => (
-                  <div className="about-snapshot-item" key={item.label}>
-                    <div className="about-snapshot-icon">
-                      <Icon name={item.icon} />
-                    </div>
-                    <div>
-                      <p className="about-snapshot-label">{item.label}</p>
-                      <p className="about-snapshot-value">{item.value}</p>
-                    </div>
-                  </div>
-                ))}
+          <Reveal className="about-col about-col-center" delay={80}>
+            <div className="about-card about-story-card">
+              <p className="about-card-label">MY APPROACH &amp; STORY</p>
+              <h3 className="about-story-heading">
+                I build infrastructure that keeps systems <span className="about-accent">calm, secure, and always shipping.</span>
+              </h3>
+
+              <p className="about-story-text">
+                I care about the layer where code meets reality&mdash;servers, containers, and CI/CD pipelines that make
+                releases predictable instead of stressful. My focus is building systems that are observable, repeatable,
+                and easy to operate.
+              </p>
+              <p className="about-story-text">
+                Through home-lab experiments and academic projects, I&apos;ve learned to troubleshoot Linux environments,
+                automate routine work, and think in terms of reliability from the start. As a System Engineer Intern at
+                Divine IT Limited, I&apos;m applying those habits to real infrastructure and support workflows.
+              </p>
+
+              <div className="about-focus-callout">
+                <p className="about-focus-callout-label">Current Focus</p>
+                <p className="about-focus-callout-text">
+                  High-availability setups, container orchestration, and automated monitoring.
+                </p>
               </div>
             </div>
+          </Reveal>
 
-            <div className="about-info-card about-edu-card">
-              <div className="about-edu-icon"><Icon name="fas fa-graduation-cap" /></div>
-              <div>
+          <Reveal className="about-col about-col-right" delay={140}>
+            <div className="about-card about-detail-card">
+              <div className="about-detail-block">
                 <p className="about-card-label">Education</p>
-                <h3>{mainEdu.title}</h3>
-                <p className="about-edu-school">{mainEdu.institution}</p>
-                {mainEdu.lines.map((line) => (
-                  <p className="about-edu-meta" key={line}>{line}</p>
-                ))}
+                <h4 className="about-detail-title">B.Sc. in Computer Science &amp; Engineering</h4>
+                <p className="about-detail-primary">American International University-Bangladesh (AIUB)</p>
+                <p className="about-detail-muted">2021 &ndash; Present &middot; Undergraduate</p>
+              </div>
+
+              <div className="about-detail-divider" aria-hidden="true" />
+
+              <div className="about-detail-block">
+                <p className="about-card-label">Experience</p>
+                <h4 className="about-detail-title">System Engineer Intern</h4>
+                <p className="about-detail-primary">Divine IT Limited</p>
+                <p className="about-detail-muted">Linux Administration &middot; Server Operations &middot; Infrastructure Support</p>
+              </div>
+
+              <div className="about-detail-divider" aria-hidden="true" />
+
+              <div className="about-detail-block">
+                <p className="about-card-label">Technical Focus</p>
+                <div className="about-toolkit">
+                  {TECHNICAL_FOCUS.map((group) => (
+                    <div className="about-toolkit-row" key={group.label}>
+                      <p className="about-toolkit-label">{group.label}</p>
+                      <div className="about-toolkit-tags">
+                        {group.items.map((item) => (
+                          <span className="about-toolkit-tag" key={item}>{item}</span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </Reveal>
         </div>
 
-        <div className="about-focus-grid">
-          {FOCUS.map((item, i) => (
-            <Reveal key={item.title} delay={i * 70}>
-              <div className="focus-card">
-                <div className="focus-icon">
-                  <Icon name={item.icon} />
-                </div>
-                <div>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </div>
-              </div>
-            </Reveal>
-          ))}
+        <div className="about-terminal-line" aria-label="Terminal status">
+          <span className="about-terminal-prompt">&gt;_</span>
+          <span className="about-terminal-text">root@rashedul:~# learning, building, automating // uptime: continuous</span>
         </div>
       </div>
     </section>
