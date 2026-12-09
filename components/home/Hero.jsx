@@ -2,7 +2,7 @@
 
 import { FaFacebookF, FaGithub, FaInstagram, FaLinkedinIn } from 'react-icons/fa6';
 import Elias from '@/components/ui/elias-author-hero';
-import { RESUME_PDF, SOCIAL_LINKS } from '@/data/siteConfig';
+import { CONTACT_INFO, RESUME_PDF, SOCIAL_LINKS } from '@/data/siteConfig';
 
 const SOCIAL_ICON_MAP = {
   Facebook: FaFacebookF,
@@ -64,7 +64,7 @@ const LETTER = {
   stamp: 'Seal & send',
   postmark: 'Tomorrow',
   seal: 'R',
-  sealing: 'Sealed for tomorrow',
+  sealing: 'Sealed for tomorrow · Dec 10',
   messages: [
     'I will leave systems quieter than I found them: fewer 3 a.m. pages, faster deploys, better docs.',
     'I will automate the repetitive work and keep the human judgement for where it matters.',
@@ -75,6 +75,11 @@ const LETTER = {
 };
 
 export default function Hero() {
+  const mobileBooks = [
+    BOOKS[2], // Field note 03
+    ...BOOKS.filter((_, i) => i !== 2),
+  ];
+
   return (
     <Elias
       id="home"
@@ -91,13 +96,17 @@ export default function Hero() {
         description:
           'I build and automate Linux infrastructure, containers and CI/CD pipelines, so products ship without drama.',
       }}
+      actions={{
+        primary: { label: 'Resume', href: RESUME_PDF },
+        secondary: { label: "Let's talk", href: '#contact' },
+      }}
       portrait={{
         src: '/img/final_hero.png',
         width: 3000,
         height: 4000,
         alt: 'Rashedul Alam',
       }}
-      books={BOOKS}
+      books={mobileBooks}
       bookCard={{ href: '#portfolio', open: 'Open', close: 'Close and show the next note', folio: '1' }}
       letter={LETTER}
       socialLinks={SOCIAL_LINKS.map(({ label, href }) => {

@@ -16,15 +16,115 @@ async function getGithubProfile() {
   }
 }
 
+async function getGithubRepos() {
+  try {
+    const res = await fetch(
+      `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated&type=owner`,
+      {
+        next: { revalidate: 3600 },
+        headers: { Accept: 'application/vnd.github+json' },
+      }
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+async function getGithubContributions() {
+  try {
+    const res = await fetch(
+      `https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last`,
+      { next: { revalidate: 3600 } }
+    );
+    if (!res.ok) return null;
+    return res.json();
+  } catch {
+    return null;
+  }
+}
+
+function formatBlogLabel(blog) {
+  if (!blog) return '';
+  try {
+    const url = new URL(blog.startsWith('http') ? blog : `https://${blog}`);
+    return url.hostname.replace(/^www\./, '');
+  } catch {
+    return blog.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  }
+}
+
+function getTopRepos(repos) {
+  return [...repos]
+    .filter((r) => !r.fork)
+    .sort((a, b) => {
+      const scoreA = (a.stargazers_count || 0) * 3 + (a.forks_count || 0) * 2;
+      const scoreB = (b.stargazers_count || 0) * 3 + (b.forks_count || 0) * 2;
+      if (scoreB !== scoreA) return scoreB - scoreA;
+      return new Date(b.pushed_at || 0).getTime() - new Date(a.pushed_at || 0).getTime();
+    })
+    .slice(0, 3);
+}
+
+function getTopLanguages(repos) {
+  const counts = new Map();
+  for (const repo of repos) {
+    if (!repo.language) continue;
+    counts.set(repo.language, (counts.get(repo.language) || 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([name]) => name);
+}
+
 export default async function GithubActivity() {
-  const profile = await getGithubProfile();
-  const name = profile?.name || 'Rashed Mojammel';
+  const [profile, repos, contributions] = await Promise.all([
+    getGithubProfile(),
+    getGithubRepos(),
+    getGithubContributions(),
+  ]);
+
+  const name = profile?.name || profile?.login || GITHUB_USERNAME;
   const avatar = profile?.avatar_url;
-  const bio = profile?.bio || '"Still becoming who I want to be"';
-  const quote = bio.startsWith('"') ? bio : `"${bio}"`;
-  const repos = profile?.public_repos ?? 84;
-  const followers = profile?.followers ?? 4;
-  const following = profile?.following ?? 1;
+  const bio = profile?.bio?.trim();
+  const reposCount = profile?.public_repos ?? repos.length;
+  const followers = profile?.followers ?? 0;
+  const following = profile?.following ?? 0;
+
+  const badges = [];
+  if (profile?.hireable) {
+    badges.push({ key: 'hireable', label: 'Hireable', icon: 'fas fa-check', tone: 'verified' });
+  }
+  if (profile?.company) {
+    badges.push({
+      key: 'company',
+      label: profile.company.replace(/^@/, '').trim(),
+      icon: 'fas fa-building',
+      tone: 'neutral',
+    });
+  }
+  if (profile?.location && badges.length < 2) {
+    badges.push({ key: 'location', label: profile.location, icon: 'fas fa-location-dot', tone: 'neutral' });
+  }
+  if (profile?.blog && badges.length < 2) {
+    badges.push({ key: 'blog', label: formatBlogLabel(profile.blog), icon: 'fas fa-link', tone: 'neutral' });
+  }
+  if (badges.length === 0 && profile?.login) {
+    badges.push({ key: 'profile', label: `@${profile.login}`, icon: 'fab fa-github', tone: 'neutral' });
+  }
+
+  const contributionDays = Array.isArray(contributions?.contributions) ? contributions.contributions : [];
+  const totalContributions =
+    contributions?.total?.lastYear ??
+    contributionDays.reduce((sum, day) => sum + (day.count || 0), 0);
+  const activeDays = contributionDays.filter((day) => (day.count || 0) > 0).length;
+  const totalTrackedDays = contributionDays.length;
+
+  const topRepos = getTopRepos(repos);
+  const topLanguages = getTopLanguages(repos);
 
   return (
     <section className="section github-section" id="github">
@@ -70,29 +170,36 @@ export default async function GithubActivity() {
 
                 <div className="github-profile-main">
                   <div className="github-handle-row">
-                    <p className="github-handle">@{GITHUB_USERNAME}</p>
+                    <p className="github-handle">@{profile?.login || GITHUB_USERNAME}</p>
                   </div>
                   <p className="github-name">{name}</p>
-                  <div className="github-badges">
-                    <span className="github-badge github-badge-verified">
-                      <span className="github-badge-check" aria-hidden="true">
-                        <Icon name="fas fa-check" />
-                      </span>
-                      Verified
-                    </span>
-                    <span className="github-badge github-badge-neutral">
-                      <Icon name="fas fa-link" />
-                      DevOps
-                    </span>
-                  </div>
+                  {badges.length > 0 && (
+                    <div className="github-badges">
+                      {badges.map((badge) => (
+                        <span
+                          key={badge.key}
+                          className={`github-badge ${badge.tone === 'verified' ? 'github-badge-verified' : 'github-badge-neutral'}`}
+                        >
+                          {badge.tone === 'verified' ? (
+                            <span className="github-badge-check" aria-hidden="true">
+                              <Icon name={badge.icon} />
+                            </span>
+                          ) : (
+                            <Icon name={badge.icon} />
+                          )}
+                          {badge.label}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
-              <p className="github-quote">{quote}</p>
+              {bio ? <p className="github-quote">{bio}</p> : null}
 
               <div className="github-stats">
                 <div className="github-stat">
-                  <p className="github-stat-value">{repos}</p>
+                  <p className="github-stat-value">{reposCount}</p>
                   <p className="github-stat-label">Repositories</p>
                 </div>
                 <div className="github-stat">
@@ -106,7 +213,7 @@ export default async function GithubActivity() {
               </div>
 
               <a
-                href={`https://github.com/${GITHUB_USERNAME}`}
+                href={profile?.html_url || `https://github.com/${GITHUB_USERNAME}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="github-profile-btn"
@@ -127,10 +234,17 @@ export default async function GithubActivity() {
               <div className="github-graph-top">
                 <div>
                   <p className="github-graph-title">Live Contribution Graph</p>
-                  <p className="github-graph-sub">365 days of code</p>
+                  <p className="github-graph-sub">
+                    {totalTrackedDays ? `Last ${totalTrackedDays} days` : 'Last 12 months'}
+                    {activeDays ? ` · ${activeDays} active days` : ''}
+                  </p>
                 </div>
                 <div className="github-graph-meta">
-                  <p className="github-graph-count">682 contributions this year</p>
+                  <p className="github-graph-count">
+                    {typeof totalContributions === 'number'
+                      ? `${totalContributions.toLocaleString()} contributions in the last year`
+                      : 'Contributions (last year)'}
+                  </p>
                   <p className="github-graph-activity">
                     <span className="github-activity-dot" aria-hidden="true" />
                     Public activity
@@ -139,20 +253,11 @@ export default async function GithubActivity() {
               </div>
 
               <div className="github-graph-frame">
-                <div className="github-weekdays" aria-hidden="true">
-                  <span></span>
-                  <span>Mon</span>
-                  <span></span>
-                  <span>Wed</span>
-                  <span></span>
-                  <span>Fri</span>
-                  <span></span>
-                </div>
                 <div className="github-chart-scroll">
                   <Image
                     className="github-contrib-graph"
                     src={`https://ghchart.rshah.org/2f9b7a/${GITHUB_USERNAME}`}
-                    alt="GitHub contribution graph showing public contribution activity over the last year"
+                    alt={`GitHub contribution graph for ${profile?.login || GITHUB_USERNAME}`}
                     width={900}
                     height={140}
                     unoptimized
@@ -173,16 +278,24 @@ export default async function GithubActivity() {
                 <p className="github-note">Contribution graph reflects public GitHub activity.</p>
               </div>
 
-              <div className="github-summary-row">
-                <div className="github-summary-pill">
-                  <span className="github-summary-key">Top Repos:</span>
-                  <span className="github-summary-val">dotfiles &middot; home-lab-infra &middot; ansible-k8s</span>
+              {(topRepos.length > 0 || topLanguages.length > 0) && (
+                <div className="github-summary-row">
+                  {topRepos.length > 0 && (
+                    <div className="github-summary-pill">
+                      <span className="github-summary-key">Top Repos:</span>
+                      <span className="github-summary-val">
+                        {topRepos.map((repo) => repo.name).join(' · ')}
+                      </span>
+                    </div>
+                  )}
+                  {topLanguages.length > 0 && (
+                    <div className="github-summary-pill">
+                      <span className="github-summary-key">Most active in</span>
+                      <span className="github-summary-val">{topLanguages.join(', ')}</span>
+                    </div>
+                  )}
                 </div>
-                <div className="github-summary-pill">
-                  <span className="github-summary-key">Most active in</span>
-                  <span className="github-summary-val">Shell, Python, Docker</span>
-                </div>
-              </div>
+              )}
             </div>
           </Reveal>
         </div>

@@ -37,6 +37,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 img { max-width: 100%; display: block; }
+section { overflow-x: clip; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
 ul { list-style: none; }
@@ -1167,33 +1168,118 @@ ul { list-style: none; }
 .cert-link { margin-top: auto; }
 
 /* GitHub */
-.github-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 16px;
+.github-section {
+  --gh-accent: #D85A3A;
+  position: relative;
+  overflow: hidden;
+  padding-top: 42px;
+  padding-bottom: 42px;
+  background: #F6F4F0;
 }
-.github-profile-card, .github-graph-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 20px;
-  box-shadow: 0 4px 14px rgba(28,28,26,0.03);
+.github-grid-bg {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(28,28,26,0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(28,28,26,0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 70% 80% at 50% 30%, black 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 50% 30%, black 30%, transparent 100%);
+  pointer-events: none;
 }
-.github-profile-top { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; }
-.github-avatar { border-radius: 16px; border: 1px solid var(--line); }
-.github-profile-top h3 { font-size: 1.1rem; color: var(--ink); margin-bottom: 4px; }
-.github-profile-top p { color: var(--muted); font-size: 0.86rem; line-height: 1.6; }
-.github-bio { color: var(--ink-soft); line-height: 1.75; margin-bottom: 18px; min-height: 0; }
-.github-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
-.github-stat { padding: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; }
-.github-stat span { display: block; font-family: var(--font-display); font-size: 1.8rem; color: var(--ink); line-height: 1; margin-bottom: 6px; }
-.github-stat p { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-/* The chart keeps a readable minimum width and scrolls inside its card; the
-   zero min-width lets that card shrink with the grid on small screens. */
-.github-grid > * { min-width: 0; }
-.github-chart-wrap { overflow-x: auto; padding-bottom: 8px; min-width: 0; }
-.github-contrib-graph { width: 100%; height: auto; min-width: 560px; border-radius: 8px; }
-.github-note { margin-top: 12px; color: var(--muted); font-size: 0.82rem; }
+.github-container { position: relative; z-index: 1; }
+.github-heading {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 24px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.github-heading-left { min-width: 0; }
+.github-kicker {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #5E5C57; margin-bottom: 14px; padding: 8px 12px;
+  border: 1px solid rgba(28,28,26,0.12); border-radius: 999px; background: rgba(252,250,247,0.75);
+}
+.github-kicker-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gh-accent); box-shadow: 0 0 0 4px rgba(216,90,58,0.12); }
+.github-title { margin: 0; line-height: 0.92; letter-spacing: -0.03em; color: #1C1C1A; }
+.github-title-main { display: block; font-size: clamp(2.2rem, 5.6vw, 4.7rem); font-weight: 900; text-transform: uppercase; font-family: var(--font-body); }
+.github-title-accent { color: var(--gh-accent); }
+.github-title-serif { display: block; margin-top: 6px; font-family: var(--font-display); font-size: clamp(2rem, 4.8vw, 4rem); font-weight: 500; font-style: italic; color: #2A2927; letter-spacing: -0.02em; line-height: 1; }
+.github-subtitle { max-width: 320px; font-size: 0.84rem; line-height: 1.75; color: #66635D; margin-left: auto; padding-bottom: 8px; }
+
+.github-grid { display: grid; grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr); gap: 16px; align-items: stretch; }
+.github-reveal { min-width: 0; display: flex; }
+.github-card { background: #FCFAF7; border: 1px solid rgba(28,28,26,0.12); border-radius: 16px; box-shadow: 0 2px 10px rgba(28,28,26,0.03); width: 100%; min-width: 0; }
+
+.github-profile-card { padding: 20px; display: flex; flex-direction: column; }
+.github-profile-top { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 16px; }
+.github-avatar-wrap { flex-shrink: 0; }
+.github-avatar { width: 72px; height: 72px; border-radius: 16px; border: 1px solid rgba(28,28,26,0.1); object-fit: cover; background: #EFEBE5; display: block; }
+.github-avatar-fallback { display: grid; place-items: center; color: #5E5C57; font-size: 1.6rem; }
+.github-profile-main { min-width: 0; }
+.github-handle { font-size: 0.9rem; color: #4A4844; margin-bottom: 2px; }
+.github-name { font-size: 1.6rem; line-height: 1.15; font-weight: 700; color: #1C1C1A; letter-spacing: -0.02em; margin-bottom: 10px; }
+.github-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.github-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; font-size: 0.67rem; font-weight: 700; border: 1px solid transparent; }
+.github-badge-verified { color: #2E6B52; background: #EAF5F0; border-color: rgba(46,107,82,0.14); }
+.github-badge-check { width: 14px; height: 14px; border-radius: 50%; background: #2F8F64; color: #fff; display: grid; place-items: center; font-size: 0.45rem; }
+.github-badge-neutral { color: #5E5C57; background: #F4F2EE; border-color: rgba(28,28,26,0.1); }
+.github-badge-neutral i { font-size: 0.6rem; color: #7A7771; }
+.github-quote { font-size: 0.9rem; line-height: 1.7; color: #55534E; margin-bottom: 18px; font-style: italic; }
+
+.github-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+.github-stat { padding: 16px 10px; background: #F7F5F1; border: 1px solid rgba(28,28,26,0.08); border-radius: 10px; text-align: center; }
+.github-stat-value { font-size: 2rem; line-height: 1; font-weight: 800; color: #1C1C1A; margin-bottom: 8px; letter-spacing: -0.02em; }
+.github-stat-label { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #6A6862; }
+
+.github-profile-btn {
+  margin-top: auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 14px 16px; border-radius: 10px; background: #1F1E1B; color: #F6F4F0;
+  border: 1px solid #1F1E1B; font-size: 0.86rem; font-weight: 600; transition: all var(--transition);
+}
+.github-profile-btn:hover { background: #353431; transform: translateY(-1px); }
+.github-profile-btn-left { display: inline-flex; align-items: center; gap: 10px; }
+.github-profile-btn-arrow { color: var(--gh-accent); font-size: 0.8rem; }
+
+.github-graph-card { padding: 20px; display: flex; flex-direction: column; }
+.github-graph-top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; }
+.github-graph-title { font-size: 1rem; font-weight: 700; color: #1C1C1A; margin-bottom: 4px; letter-spacing: -0.01em; }
+.github-graph-sub { font-size: 0.76rem; color: #6A6862; }
+.github-graph-meta { text-align: right; }
+.github-graph-count { font-size: 0.95rem; font-weight: 700; color: #1C1C1A; margin-bottom: 4px; }
+.github-graph-activity { display: inline-flex; align-items: center; gap: 8px; font-size: 0.74rem; color: #6A6862; }
+.github-activity-dot { width: 7px; height: 7px; border-radius: 50%; background: #2FA06E; box-shadow: 0 0 0 4px rgba(47,160,110,0.12); }
+
+.github-graph-frame { padding: 10px 0 6px; min-width: 0; }
+.github-chart-scroll { overflow-x: auto; overflow-y: hidden; min-width: 0; padding-bottom: 4px; }
+.github-contrib-graph { width: 100%; min-width: 680px; height: auto; display: block; image-rendering: pixelated; }
+.github-graph-bottom { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.github-legend { display: inline-flex; align-items: center; gap: 5px; }
+.github-legend-label { font-size: 0.68rem; color: #6A6862; margin: 0 4px; }
+.github-legend-swatch { width: 11px; height: 11px; border-radius: 2px; border: 1px solid rgba(28,28,26,0.04); }
+.github-note { margin: 0; color: #6A6862; font-size: 0.74rem; line-height: 1.6; }
+
+.github-summary-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 18px; }
+.github-summary-pill { display: inline-flex; align-items: center; gap: 6px; padding: 9px 12px; border-radius: 8px; background: #F5F3EF; border: 1px solid rgba(28,28,26,0.08); font-size: 0.72rem; line-height: 1.5; flex-wrap: wrap; }
+.github-summary-key { color: #5E5C57; font-weight: 500; }
+.github-summary-val { color: #2E2D2A; font-weight: 600; }
+
+@media (max-width: 1100px) {
+  .github-grid { grid-template-columns: 1fr; }
+  .github-subtitle { max-width: 520px; margin-left: 0; }
+}
+@media (max-width: 640px) {
+  .github-title-main { font-size: clamp(2rem, 10vw, 3.2rem); }
+  .github-title-serif { font-size: clamp(1.8rem, 8.5vw, 2.8rem); }
+  .github-profile-top { flex-direction: column; align-items: flex-start; }
+  .github-name { font-size: 1.35rem; }
+  .github-stats { gap: 8px; }
+  .github-stat { padding: 12px 6px; }
+  .github-stat-value { font-size: 1.6rem; }
+  .github-graph-meta { text-align: left; }
+  .github-graph-frame { grid-template-columns: 28px minmax(0, 1fr); }
+  .github-contrib-graph { min-width: 620px; }
+  .github-profile-card, .github-graph-card { padding: 16px; }
+}
 
 /* Contact */
 .contact-grid {
@@ -1521,13 +1607,21 @@ ul { list-style: none; }
   .footer-main { padding-top: 132px; }
 }
 @media (max-width: 640px) {
-  .footer-marquee { top: 28px; }
-  .footer-main { padding-top: 118px; }
+  .footer-marquee { top: 24px; transform: none; left: 0; width: 100%; }
+  .footer-big-word { font-size: 28vw; bottom: -1vh; opacity: 0.7; }
+  .footer-main { padding-top: 104px; }
   .footer-sub { font-size: 0.94rem; }
-  .footer-pill { width: 100%; justify-content: center; }
+  .footer-pill { width: 100%; justify-content: center; min-height: 44px; }
   .footer-social-pills { width: 100%; }
   .footer-status { width: 100%; justify-content: center; }
   .footer-bottom-right { flex-direction: column; align-items: flex-start; }
+  .footer-copy { line-height: 1.7; }
+  .modal { padding: 12px; }
+  .modal-box { border-radius: 18px; }
+  .modal-content { padding: 18px; }
+  .modal-content p { line-height: 1.75; margin-bottom: 18px; }
+  .modal-links { flex-direction: column; align-items: stretch; }
+  .modal-links .btn-gold { justify-content: center; }
 }
 
 /* Modal (light theme) */
@@ -1620,6 +1714,8 @@ ul { list-style: none; }
     flex-direction: column;
     align-items: stretch;
     gap: 2px;
+    max-height: min(70vh, 420px);
+    overflow-y: auto;
   }
   .header-status { display: none; }
   .site-nav.open { display: flex; }
@@ -1631,10 +1727,13 @@ ul { list-style: none; }
   .about-layout { grid-template-columns: 1fr; }
 }
 @media (max-width: 700px) {
-  .section { padding: 40px 0; }
-  .container { width: min(var(--container), calc(100% - 40px)); }
+  .section { padding: 36px 0; }
+  .container { width: min(var(--container), calc(100% - 32px)); }
+  .section-heading { margin-bottom: 16px; gap: 10px; }
+  .section-title { font-size: clamp(1.8rem, 8.5vw, 2.8rem); line-height: 1.08; }
+  .section-desc { font-size: 0.9rem; line-height: 1.7; }
   .hero-title { font-size: clamp(2.6rem, 12vw, 4rem); }
-  .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
   .projects-grid, .skills-grid, .cert-grid { grid-template-columns: 1fr; }
   .github-stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .exp-card { grid-template-columns: 1fr; padding: 22px; }
@@ -1648,11 +1747,52 @@ ul { list-style: none; }
   .header-contact { display: none; }
   .modal-content { padding: 22px; }
   .footer-inner { flex-direction: column; align-items: flex-start; }
+
+  /* Mobile friendliness tweaks */
+  .filter-row { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; margin-bottom: 18px; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-btn { flex: 0 0 auto; padding: 9px 14px; font-size: 0.8rem; }
+  .project-card { min-height: 0; }
+  .project-body { min-height: 0; padding: 16px; }
+  .project-title { min-height: 0; font-size: 1.08rem; }
+  .project-desc { min-height: 0; -webkit-line-clamp: 3; }
+  .cert-body { padding: 18px; }
+  .cert-body h3, .cert-body p { min-height: 0; }
+  .skill-card { padding: 18px; }
+  .skill-card p { min-height: 0; margin-bottom: 14px; }
+  .skills-marquee-wrap { margin-bottom: 18px; padding: 14px 0; }
+  .skills-marquee-note { font-size: 0.82rem; }
+  .skill-marquee-item { margin: 0 8px; padding: 10px 13px; }
+  .github-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .github-stat { padding: 10px 4px; }
+  .github-stat-value { font-size: 1.35rem; margin-bottom: 6px; }
+  .github-stat-label { font-size: 0.56rem; letter-spacing: 0.06em; }
+  .github-contrib-graph { min-width: 560px; }
+  .beyond-story-panel { padding: 18px; gap: 14px; }
+  .beyond-title { font-size: clamp(1.7rem, 8vw, 2.5rem); margin-bottom: 12px; }
+  .beyond-text { line-height: 1.75; font-size: 0.92rem; }
+  .beyond-point-card { padding: 14px; }
+  .beyond-gallery-stage { min-height: 380px; }
+  .beyond-gallery-count { padding: 8px 12px; }
+  .beyond-gallery-sub { font-size: 0.84rem; }
+  .footer-marquee { top: 18px; transform: rotate(-1.5deg); }
+  .footer-main { padding-top: 96px; }
+  .footer-pill { padding: 12px 18px; font-size: 0.84rem; }
+  .footer-top-btn { width: 44px; height: 44px; }
 }
 @media (max-width: 420px) {
   .hero-actions { flex-direction: column; align-items: stretch; }
   .hero-actions .btn { justify-content: center; }
   .hero-stats { grid-template-columns: 1fr; }
+  .brand-role { display: none; }
+  .brand-title { font-size: 0.9rem; }
+  .header-inner { gap: 10px; min-height: 68px; }
+  .brand-mark { width: 36px; height: 36px; }
+  .menu-toggle { width: 40px; height: 40px; }
+  .about-terminal-line { font-size: 0.68rem; padding: 0; }
+  .github-profile-btn { padding: 12px 14px; font-size: 0.8rem; }
+  .github-summary-pill { width: 100%; justify-content: space-between; }
+  .beyond-gallery-stage { min-height: 340px; }
 }
 
 /* Skills marquee */

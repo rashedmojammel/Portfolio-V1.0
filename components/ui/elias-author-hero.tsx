@@ -137,6 +137,8 @@ export interface EliasProps {
   name?: { first: string; last: string }
   /** Roles, the hand-broken headline lines and the description under them. Default: empty */
   intro?: { roles: string[]; headline: string[]; description: string }
+  /** Optional hero action buttons (shown in mobile hero layout). */
+  actions?: { primary?: { label: string; href: string }; secondary?: { label: string; href: string } }
   /** The cut-out portrait (transparent, cropped at the waist); omit to render without one */
   portrait?: { src: string; alt: string; width: number; height: number }
   /** Books shown one at a time in the book card; omit to hide the card. Default: none */
@@ -204,6 +206,7 @@ interface EliasContextValue {
   NAV_STATUS: { label: string; detail: string }
   NAME: { first: string; last: string }
   INTRO: { roles: string[]; headline: string[]; description: string }
+  ACTIONS: { primary?: { label: string; href: string }; secondary?: { label: string; href: string } }
   IMAGES: { portrait: { src: string; alt: string; width: number; height: number } | undefined }
   BOOKS: EliasBook[]
   BOOK_CARD: { href: string; open: string; close: string; folio: string }
@@ -940,7 +943,7 @@ const WRITTEN = {
 
 const AuthorIntro = () => {
   // Hooks
-  const { INTRO, MOTION } = useElias()
+  const { INTRO, MOTION, ACTIONS } = useElias()
   const reduceMotion = useReduce()
   const started = useIntroStarted()
 
@@ -997,6 +1000,28 @@ const AuthorIntro = () => {
       >
         {INTRO.description}
       </m.p>
+
+      {(ACTIONS.primary || ACTIONS.secondary) && (
+        <m.div
+          className='ea-intro-actions'
+          initial={{ opacity: 0, transform: 'translateY(10px)' }}
+          animate={started ? { opacity: 1, transform: 'translateY(0px)' } : undefined}
+          transition={reveal(reduceMotion, start + 0.68, 0.9)}
+        >
+          {ACTIONS.primary && (
+            <a href={ACTIONS.primary.href} className='ea-mobile-btn ea-mobile-btn-primary' target='_blank' rel='noopener noreferrer'>
+              <span>{ACTIONS.primary.label}</span>
+              <svg aria-hidden='true' viewBox='0 0 24 24' className='ea-mobile-btn-icon'><path fill='currentColor' d='M12 3a1 1 0 0 1 1 1v9.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1Zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z'/></svg>
+            </a>
+          )}
+          {ACTIONS.secondary && (
+            <a href={ACTIONS.secondary.href} className='ea-mobile-btn ea-mobile-btn-secondary'>
+              <span>{ACTIONS.secondary.label}</span>
+              <svg aria-hidden='true' viewBox='0 0 24 24' className='ea-mobile-btn-icon'><path fill='currentColor' d='M13.7 5.3a1 1 0 0 1 1.4 0l6 6a1 1 0 0 1 0 1.4l-6 6a1 1 0 1 1-1.4-1.4l4.29-4.3H3a1 1 0 1 1 0-2h14.99l-4.3-4.3a1 1 0 0 1 0-1.4Z'/></svg>
+            </a>
+          )}
+        </m.div>
+      )}
     </div>
   )
 }
@@ -1637,7 +1662,7 @@ const SPOT_SPRING = { stiffness: 380, damping: 36, mass: 0.6 }
  */
 const HeroSection = () => {
   // Context
-  const { BOOKS, IMAGES, LETTER: letter, MOTION, NAME, REDUCED, SHOW_NAV, SHOW_SPLASH, SECTION_ID } = useElias()
+  const { BOOKS, IMAGES, LETTER: letter, MOTION, NAME, NAV_STATUS, REDUCED, SHOW_NAV, SHOW_SPLASH, SECTION_ID } = useElias()
 
   // States
   const [opened, setOpened] = useState(false)
@@ -1779,6 +1804,7 @@ const HeroSection = () => {
         <div className='ea-wrap ea-stage'>
           <m.div ref={canvasRef} className='ea-canvas' style={spotStyle}>
             <div className='ea-figure'>
+              {NAV_STATUS.label && <span className='ea-mobile-status'><span className='ea-mobile-status-dot' aria-hidden='true' />{NAV_STATUS.label}</span>}
               <div className='ea-layer ea-layer-name ea-layer-base'>
                 <h1 className='ea-name font-ea-display font-black uppercase'>
                   <span className='sr-only'>{`${NAME.first} ${NAME.last}`}</span>
@@ -1844,11 +1870,11 @@ const HeroSection = () => {
             </div>
 
             <AuthorIntro />
-            <OnScreenContext.Provider value={onScreen}>
-              {letter.messages.length > 0 && <TomorrowLetter />}
-              {BOOKS.length > 0 && <FeaturedBook />}
-            </OnScreenContext.Provider>
             <SocialLinks />
+            <OnScreenContext.Provider value={onScreen}>
+              {BOOKS.length > 0 && <FeaturedBook />}
+              {letter.messages.length > 0 && <TomorrowLetter />}
+            </OnScreenContext.Provider>
           </m.div>
         </div>
       </IntroContext.Provider>
@@ -3321,6 +3347,7 @@ const Elias = ({
   navStatus = { label: '', detail: '' },
   name = { first: '', last: '' },
   intro = { roles: [], headline: [], description: '' },
+  actions,
   portrait,
   books = [],
   bookCard = { href: '#', open: 'Open', close: 'Close and show the next book', folio: '1' },
@@ -3341,6 +3368,7 @@ const Elias = ({
     NAV_STATUS: navStatus,
     NAME: name,
     INTRO: intro,
+    ACTIONS: actions ?? {},
     IMAGES: { portrait },
     BOOKS: books,
     BOOK_CARD: bookCard,

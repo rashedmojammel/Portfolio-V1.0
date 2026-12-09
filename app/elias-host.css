@@ -37,25 +37,247 @@
   scroll-margin-top: calc(var(--header-h, 78px) + 16px);
 }
 
-/* Mobile/tablet: keep the name readable (composition below 1024px is unchanged). */
-@media (max-width: 760px) {
+/* Mobile/tablet hero: structured top-to-bottom layout (desktop composition untouched). */
+.ea-mobile-status { display: none; }
+.ea-intro-actions { display: none; }
+
+@media (max-width: 1023px) {
+  .portfolio-elias .ea-stage { padding: 6px 18px 40px; }
+  .portfolio-elias .ea-canvas {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'figure figure'
+      'intro intro'
+      'socials socials'
+      'book pad';
+    row-gap: 18px;
+    column-gap: 12px;
+    align-items: stretch;
+    overflow-x: clip;
+  }
+  .portfolio-elias .ea-figure {
+    min-height: 0;
+    margin-bottom: 4px;
+  }
+  .portfolio-elias .ea-mobile-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    position: absolute;
+    top: 10px;
+    left: 8px;
+    z-index: 5;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: rgba(246,244,240,0.88);
+    border: 1px solid rgba(28,28,26,0.1);
+    color: #1c1c1a;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .portfolio-elias .ea-mobile-status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #35b36a;
+    box-shadow: 0 0 0 4px rgba(53,179,106,0.14);
+    flex-shrink: 0;
+  }
+  .portfolio-elias .ea-name { line-height: 0.86; }
   .portfolio-elias .ea-name-first {
-    font-size: clamp(1.9rem, 11.8vw, 3.1rem);
+    font-size: min(21.5vw, 92px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
   }
   .portfolio-elias .ea-name-last {
-    font-size: clamp(1.5rem, 9.2vw, 2.45rem);
+    font-size: min(30vw, 128px);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin-top: -2cqw;
   }
+  .portfolio-elias .ea-figure::after { display: none; }
+  .portfolio-elias .ea-portrait {
+    top: 18cqw;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(62vw, 230px);
+    height: 330px;
+    max-width: 86vw;
+    object-fit: contain;
+    object-position: center bottom;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+  }
+  .portfolio-elias .ea-layer-ink .ea-portrait { transform: translateX(-50%); }
+
+  .portfolio-elias .ea-intro { padding-top: 2px; max-width: 100%; }
+  .portfolio-elias .ea-intro-roles {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    gap: 0.5em 0.65em;
+    margin-bottom: 16px;
+  }
+  .portfolio-elias .ea-intro-headline {
+    font-size: 30px;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+    margin-bottom: 18px;
+    max-width: 340px;
+  }
+  .portfolio-elias .ea-intro-rule { width: 56px; height: 2px; margin-bottom: 18px; }
   .portfolio-elias .ea-intro-description {
-    max-width: 100%;
+    max-width: 34ch;
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: #6f6b65;
   }
+  .portfolio-elias .ea-letter-date { white-space: normal; line-height: 1.4; text-align: right; }
+
+  .portfolio-elias .ea-intro-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+    max-width: 420px;
+  }
+  .portfolio-elias .ea-mobile-btn {
+    min-height: 50px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform var(--transition), background var(--transition), border-color var(--transition), color var(--transition);
+    min-width: 44px;
+  }
+  .portfolio-elias .ea-mobile-btn-primary {
+    background: transparent;
+    color: #1c1c1a;
+    border: 1px solid rgba(28,28,26,0.28);
+  }
+  .portfolio-elias .ea-mobile-btn-secondary {
+    background: #171412;
+    color: #f6f4f0;
+    border: 1px solid #171412;
+  }
+  .portfolio-elias .ea-mobile-btn:hover { transform: translateY(-1px); }
+  .portfolio-elias .ea-mobile-btn-icon { width: 18px; height: 18px; flex-shrink: 0; }
+
+  .portfolio-elias .ea-socials {
+    position: relative;
+    z-index: 4;
+    margin-top: 2px;
+    padding-bottom: 6px;
+    gap: 12px;
+    justify-content: flex-start;
+  }
+  .portfolio-elias .ea-social-icon-btn {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Two small cards side by side */
+  .portfolio-elias .ea-book { align-self: stretch; min-width: 0; }
+  .portfolio-elias .ea-book-frame {
+    height: 178px;
+    aspect-ratio: auto;
+    border-radius: 18px;
+  }
+  .portfolio-elias .ea-book-caption { margin-top: 10px; }
+  .portfolio-elias .ea-book-label { font-size: 13px; }
+  .portfolio-elias .ea-book-topics { font-size: 11px; }
+
+  .portfolio-elias .ea-pad { min-width: 0; align-self: stretch; }
+  .portfolio-elias .ea-pad-inner { min-height: 178px; height: 178px; }
+  .portfolio-elias .ea-letter-sheet,
+  .portfolio-elias .ea-letter-envelope-view {
+    min-height: 178px;
+    height: 178px;
+    border-radius: 18px;
+    padding: 16px 14px;
+  }
+  .portfolio-elias .ea-letter-eyebrow { font-size: 9px; padding-right: 48px; }
+  .portfolio-elias .ea-letter-stamp { width: 56px; height: 56px; top: 10px; right: 10px; font-size: 8px; }
+  .portfolio-elias .ea-letter-greeting { font-size: 15px; margin-top: 14px; }
+  .portfolio-elias .ea-letter-field { min-height: 58px; font-size: 14px; line-height: 1.55; }
+  .portfolio-elias .ea-letter-meta { font-size: 9px; }
+  .portfolio-elias .ea-envelope { width: min(100%, 220px); }
 }
 
-/* Keep hero social icon row inside the hero bounds on small screens. */
-.portfolio-elias .ea-socials {
-  position: relative;
-  z-index: 4;
-  margin-top: 16px;
-  padding-bottom: 10px;
+/* Tablet: text left, photo right */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .portfolio-elias .ea-canvas {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'figure figure'
+      'intro intro'
+      'socials socials'
+      'book pad';
+    column-gap: 20px;
+  }
+  .portfolio-elias .ea-figure { min-height: 420px; }
+  .portfolio-elias .ea-name-first { font-size: min(14vw, 110px); }
+  .portfolio-elias .ea-name-last { font-size: min(20vw, 150px); }
+  .portfolio-elias .ea-portrait {
+    top: 8cqw;
+    left: auto;
+    right: 2%;
+    transform: none;
+    width: min(34vw, 280px);
+    height: 390px;
+  }
+  .portfolio-elias .ea-layer-ink .ea-portrait { transform: none; }
+  .portfolio-elias .ea-intro { max-width: 48%; margin-top: -220px; position: relative; z-index: 4; }
+  .portfolio-elias .ea-intro-headline { max-width: 420px; }
+}
+
+@media (max-width: 520px) {
+  .portfolio-elias .ea-stage { padding: 4px 14px 28px; }
+  .portfolio-elias .ea-name-first { font-size: min(21.5vw, 92px); }
+  .portfolio-elias .ea-name-last { font-size: min(30vw, 128px); }
+  .portfolio-elias .ea-portrait { width: min(62vw, 230px); height: 320px; top: 20cqw; }
+  .portfolio-elias .ea-intro-roles { font-size: 11px; gap: 0.45em 0.55em; }
+  .portfolio-elias .ea-intro-headline { font-size: 28px; max-width: 320px; }
+  .portfolio-elias .ea-intro-description { font-size: 14.5px; max-width: 32ch; line-height: 1.65; }
+  .portfolio-elias .ea-intro-actions { gap: 10px; max-width: 100%; margin-top: 18px; }
+  .portfolio-elias .ea-mobile-btn { min-height: 46px; font-size: 0.88rem; gap: 8px; border-radius: 10px; }
+  .portfolio-elias .ea-social-icon-btn { width: 42px !important; height: 42px !important; }
+  .portfolio-elias .ea-book-frame,
+  .portfolio-elias .ea-pad-inner,
+  .portfolio-elias .ea-letter-sheet,
+  .portfolio-elias .ea-letter-envelope-view { min-height: 160px; height: 160px; }
+  .portfolio-elias .ea-letter-field { min-height: 48px; font-size: 13px; }
+  .portfolio-elias .ea-letter-greeting { margin-top: 10px; font-size: 14px; }
+}
+@media (max-width: 390px) {
+  .portfolio-elias .ea-canvas { column-gap: 8px; row-gap: 14px; }
+  .portfolio-elias .ea-intro-headline { font-size: 26px; }
+  .portfolio-elias .ea-intro-actions { grid-template-columns: 1fr 1fr; }
+  .portfolio-elias .ea-mobile-btn { min-height: 44px; font-size: 0.82rem; }
+  .portfolio-elias .ea-book-frame,
+  .portfolio-elias .ea-pad-inner,
+  .portfolio-elias .ea-letter-sheet,
+  .portfolio-elias .ea-letter-envelope-view { min-height: 150px; height: 150px; }
+  .portfolio-elias .ea-book-label { font-size: 12px; }
+  .portfolio-elias .ea-book-topics { font-size: 10px; }
+}
+
+@media (max-width: 520px) {
+  .portfolio-elias .ea-stage { padding: 4px 16px 34px; }
+  .portfolio-elias .ea-intro-headline { font-size: 30px; }
+  .portfolio-elias .ea-intro-description { font-size: 15px; }
+  .portfolio-elias .ea-book-frame,
+  .portfolio-elias .ea-pad-inner,
+  .portfolio-elias .ea-letter-sheet,
+  .portfolio-elias .ea-letter-envelope-view { min-height: 168px; height: 168px; }
 }
 
 /* Desktop: let the component own the composition; only ensure bottom content

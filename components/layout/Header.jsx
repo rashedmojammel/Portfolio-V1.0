@@ -1,7 +1,7 @@
 'use client';
 import Icon from '@/components/ui/Icon';
 import { useEffect, useState } from 'react';
-import { NAV_LINKS, RESUME_PDF } from '@/data/siteConfig';
+import { CONTACT_INFO, NAV_LINKS, RESUME_PDF } from '@/data/siteConfig';
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -81,7 +81,7 @@ export default function Header() {
           <a href={RESUME_PDF} className="btn btn-secondary header-resume" target="_blank" rel="noopener noreferrer">
             <Icon name="fas fa-download" /> Resume
           </a>
-          <a href="#contact" className="btn btn-primary header-contact" onClick={close}>
+          <a href={`mailto:${CONTACT_INFO.email}`} className="btn btn-primary header-contact" onClick={close}>
             Let&apos;s talk <Icon name="fas fa-arrow-right" />
           </a>
           <button
