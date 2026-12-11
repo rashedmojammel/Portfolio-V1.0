@@ -24,6 +24,23 @@ const FILTERS = [
 
 const PAGE_SIZE = 6;
 
+function categoryLabel(category) {
+  if (category === 'system') return 'DEVOPS / SYSTEMS';
+  if (category === 'hardware') return 'HARDWARE / IOT';
+  return 'FULL-STACK';
+}
+
+function projectLinks(project) {
+  const liveUrl = project.liveUrl || project.demoUrl || project.url || '';
+  const githubUrl =
+    project.githubUrl ||
+    project.repoUrl ||
+    project.github ||
+    project.links?.find((l) => /github/i.test(l.label || '') || /github/i.test(l.icon || '') || /github\.com/i.test(l.href || ''))?.href ||
+    '';
+  return { liveUrl, githubUrl };
+}
+
 function ProjectThumb({ project }) {
   if (project.youtubeId) {
     return (
@@ -40,9 +57,11 @@ function ProjectThumb({ project }) {
     return <Image src={project.screenshot} alt={project.title} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="project-img" />;
   }
   return (
-    <div className="project-fallback">
-      <Icon name={project.category === 'system' ? 'fas fa-server' : project.category === 'hardware' ? 'fas fa-microchip' : 'fas fa-globe'} />
-      <span>{project.category === 'system' ? 'System / Infrastructure' : 'Project'}</span>
+    <div className="project-fallback" aria-hidden="true">
+      <div className="project-fallback-icon">
+        <Icon name={project.category === 'system' ? 'fas fa-server' : project.category === 'hardware' ? 'fas fa-microchip' : 'fas fa-globe'} />
+      </div>
+      <span className="project-fallback-text">{project.category === 'system' ? 'System / Infrastructure' : project.category === 'hardware' ? 'Hardware / IoT' : 'Web Application'}</span>
     </div>
   );
 }
@@ -69,24 +88,33 @@ export default function Portfolio() {
   const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
-    <section className="section section-alt" id="portfolio">
-      <div className="container">
-        <div className="section-heading">
-          <div>
-            <p className="section-kicker">Selected work</p>
-            <h2 className="section-title">Projects with <em>real-world purpose.</em></h2>
+    <section className="section section-alt portfolio-section" id="portfolio">
+      <div className="portfolio-grid-bg" aria-hidden="true" />
+      <div className="container portfolio-container">
+        <div className="section-heading portfolio-heading">
+          <div className="portfolio-heading-left">
+            <p className="section-kicker portfolio-kicker">
+              <span className="portfolio-kicker-dot" aria-hidden="true" />
+              06 // SELECTED WORK
+            </p>
+            <h2 className="section-title portfolio-title">
+              <span className="portfolio-title-main">Projects with </span>
+              <span className="portfolio-title-accent">real-world purpose.</span>
+            </h2>
           </div>
-          <p className="section-desc">
+          <p className="section-desc portfolio-subtitle">
             From infrastructure and CI/CD to full-stack products — built to solve practical problems.
           </p>
         </div>
 
-        <div className="filter-row">
+        <div className="filter-row portfolio-filters" aria-label="Project filters">
           {FILTERS.map((f) => (
             <button
               key={f.key}
-              className={`filter-btn ${active === f.key ? 'active' : ''}`}
+              type="button"
+              className={`filter-btn portfolio-filter-btn ${active === f.key ? 'active' : ''}`}
               onClick={() => { setActive(f.key); setPage(1); }}
+              aria-pressed={active === f.key}
             >
               {f.label}
             </button>
@@ -94,32 +122,87 @@ export default function Portfolio() {
         </div>
 
         <div className="projects-grid">
-          {visible.map((project, i) => (
-            <Reveal key={project.id} delay={(i % 3) * 70} className="project-reveal">
-              <button className="project-card" onClick={() => setSelected(project)} aria-label={`Open ${project.title}`}>
-                <div className="project-media">
-                  <ProjectThumb project={project} />
-                  <div className="project-media-overlay">
-                    <span className="project-open">View details <Icon name="fas fa-arrow-right" /></span>
+          {visible.map((project, i) => {
+            const { liveUrl, githubUrl } = projectLinks(project);
+            const primaryLabel = project.category === 'fullstack' && liveUrl ? 'Live Demo' : (liveUrl ? 'View Project' : 'View Details');
+            return (
+              <Reveal key={project.id} delay={(i % 3) * 70} className="project-reveal">
+                <article
+                  className="project-card"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Open ${project.title} details`}
+                  onClick={() => setSelected(project)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelected(project);
+                    }
+                  }}
+                >
+                  <div className="project-media">
+                    <ProjectThumb project={project} />
+                    <div className="project-media-overlay" aria-hidden="true">
+                      <span className="project-open">View details <Icon name="fas fa-arrow-right" /></span>
+                    </div>
                   </div>
-                </div>
-                <div className="project-body">
-                  <div className="project-topline">
-                    <span className="project-category">
-                      {project.category === 'system' ? 'DevOps / Systems' : project.category === 'hardware' ? 'Hardware / IoT' : 'Full-Stack'}
-                    </span>
+
+                  <div className="project-body">
+                    <div className="project-topline">
+                      <span className="project-category">{categoryLabel(project.category)}</span>
+                    </div>
+
+                    <h3 className="project-title">{project.title}</h3>
+                    <p className="project-desc">{project.cardDesc}</p>
+
+                    <div className="project-tags" aria-label="Technologies">
+                      {project.tech?.slice(0, 4).map((t) => (
+                        <span key={`${project.id}-${t.label}`} className="tag project-tag">{t.label}</span>
+                      ))}
+                    </div>
+
+                    <div className="project-actions">
+                      {liveUrl ? (
+                        <a
+                          href={liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="project-action-link project-action-primary"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <span>{primaryLabel}</span>
+                          <Icon name="fas fa-arrow-up-right-from-square" />
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          className="project-action-link project-action-primary project-action-button"
+                          onClick={(e) => { e.stopPropagation(); setSelected(project); }}
+                        >
+                          <span>{primaryLabel}</span>
+                          <Icon name="fas fa-arrow-right" />
+                        </button>
+                      )}
+
+                      {githubUrl && (
+                        <a
+                          href={githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="project-action-link project-action-secondary"
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`Open ${project.title} on GitHub`}
+                        >
+                          <span>GitHub</span>
+                          <Icon name="fab fa-github" />
+                        </a>
+                      )}
+                    </div>
                   </div>
-                  <h3 className="project-title">{project.title}</h3>
-                  <p className="project-desc">{project.cardDesc}</p>
-                  <div className="project-tags">
-                    {project.tech?.slice(0, 4).map((t) => (
-                      <span key={t.label} className="tag">{t.label}</span>
-                    ))}
-                  </div>
-                </div>
-              </button>
-            </Reveal>
-          ))}
+                </article>
+              </Reveal>
+            );
+          })}
         </div>
 
         {totalPages > 1 && (
