@@ -1,91 +1,81 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
+import Reveal from '@/components/ui/Reveal';
+import { Marquee } from '@/components/ui/marquee';
+import { skillCategories } from '../../data/skillsData';
 
-const ROWS = [
-  ['Linux', 'Rocky Linux', 'Podman', 'Docker', 'Nginx', 'Jenkins', 'CI/CD'],
-  ['PostgreSQL', 'MySQL', 'Next.js', 'TypeScript', 'Node.js', 'Bash', 'Git'],
-];
+const BRAND_COLORS = {
+  'Rocky Linux': '#10B981',
+  'Linux Admin': '#FCC624',
+  Podman: '#892CA0',
+  Docker: '#2496ED',
+  'Jenkins CI/CD': '#D24939',
+  Nginx: '#009639',
+  'Bash / Shell': '#4EAA25',
+  Networking: '#0EA5E9',
+  PostgreSQL: '#4169E1',
+  MySQL: '#4479A1',
+  MariaDB: '#003545',
+  MongoDB: '#47A248',
+  'SQL Server': '#CC2927',
+  'Next.js': '#111111',
+  'React.js': '#61DAFB',
+  TypeScript: '#3178C6',
+  'Tailwind CSS': '#06B6D4',
+  HTML5: '#E34F26',
+  CSS3: '#1572B6',
+  Bootstrap: '#7952B3',
+  'Node.js': '#339933',
+  'Express.js': '#444444',
+  NestJS: '#E0234E',
+  'ASP.NET Core': '#512BD4',
+  Python: '#3776AB',
+  JavaScript: '#F7DF1E',
+  Java: '#ED8B00',
+  'C++': '#00599C',
+  PHP: '#777BB4',
+  PyTorch: '#EE4C2C',
+  'Scikit-learn': '#F7931E',
+  Pandas: '#150458',
+  NumPy: '#013243',
+  'Explainable AI': '#8B5CF6',
+  'Data Analysis': '#0F766E',
+  Git: '#F05032',
+  GitHub: '#181717',
+  Postman: '#FF6C37',
+  'VS Code': '#007ACC',
+  Vercel: '#111111',
+  Kubernetes: '#326CE5',
+  Terraform: '#844FBA',
+};
 
-function MarqueeGroup({ items, duplicate = false }) {
-  return (
-    <ul className="marquee-group" aria-hidden={duplicate ? 'true' : undefined}>
-      {items.map((item) => (
-        <li className="marquee-item" key={`${item}-${duplicate ? 'dup' : 'main'}`}>
-          {item}
-        </li>
-      ))}
-    </ul>
-  );
+const marqueeItems = Array.from(
+  new Map(skillCategories.flatMap((cat) => cat.tags).map((tag) => [tag.label, tag])).values()
+);
+
+function SkillIcon({ icon: Icon, label, className = '' }) {
+  if (!Icon) return null;
+  const color = BRAND_COLORS[label];
+  return <Icon className={className} style={color ? { color } : undefined} aria-hidden="true" />;
 }
 
 export default function SkillsMarquee() {
-  const rootRef = useRef(null);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    const root = rootRef.current;
-    if (!root) return;
-
-    const tracks = Array.from(root.querySelectorAll('[data-marquee-track]'));
-    const rows = Array.from(root.querySelectorAll('[data-marquee-row]'));
-    if (tracks.length < 2) return;
-
-    // Each track holds two identical groups, so a -50% shift loops seamlessly.
-    const tweens = [
-      gsap.fromTo(tracks[0], { xPercent: 0 }, { xPercent: -50, duration: 38, ease: 'none', repeat: -1 }),
-      gsap.fromTo(tracks[1], { xPercent: -50 }, { xPercent: 0, duration: 44, ease: 'none', repeat: -1 }),
-    ];
-
-    const setSpeed = (index, value) => {
-      gsap.to(tweens[index], {
-        timeScale: value,
-        duration: 0.6,
-        ease: 'power2.out',
-        overwrite: true,
-      });
-    };
-
-    const listeners = [];
-    rows.forEach((row, index) => {
-      const slow = () => setSpeed(index, 0.16);
-      const resume = () => setSpeed(index, 1);
-      row.addEventListener('mouseenter', slow);
-      row.addEventListener('mouseleave', resume);
-      listeners.push({ row, slow, resume });
-    });
-
-    // Don't burn frames while the divider is off-screen.
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        tweens.forEach((tween) => (entry.isIntersecting ? tween.resume() : tween.pause()));
-      },
-      { rootMargin: '120px' }
-    );
-    observer.observe(root);
-
-    return () => {
-      observer.disconnect();
-      listeners.forEach(({ row, slow, resume }) => {
-        row.removeEventListener('mouseenter', slow);
-        row.removeEventListener('mouseleave', resume);
-      });
-      tweens.forEach((tween) => tween.kill());
-    };
-  }, []);
-
   return (
-    <div className="skills-marquee" ref={rootRef} aria-label="Core skills and tools">
-      {ROWS.map((items, index) => (
-        <div className="marquee-row" data-marquee-row key={index}>
-          <div className="marquee-track" data-marquee-track>
-            <MarqueeGroup items={items} />
-            <MarqueeGroup items={items} duplicate />
+    <Reveal className="skills-marquee-wrap">
+      <div className="skills-marquee-head">
+        <p className="skills-marquee-label">Core stack</p>
+        <p className="skills-marquee-note">Technologies I work with across DevOps, development, and data.</p>
+      </div>
+      <Marquee pauseOnHover speed={70} className="skills-marquee mt-0 sm:mt-0">
+        {marqueeItems.map((tag) => (
+          <div key={tag.label} className="skill-marquee-item">
+            <span className="skill-marquee-icon">
+              <SkillIcon icon={tag.icon} label={tag.label} />
+            </span>
+            <span className="skill-marquee-text">{tag.label}</span>
           </div>
-        </div>
-      ))}
-    </div>
+        ))}
+      </Marquee>
+    </Reveal>
   );
 }

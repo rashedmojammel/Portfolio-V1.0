@@ -261,6 +261,7 @@ export default async function GithubActivity() {
                     width={900}
                     height={140}
                     unoptimized
+                    loading="lazy"
                   />
                 </div>
               </div>

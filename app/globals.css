@@ -4,8 +4,8 @@
 @import './elias-host.css';
 
 :root {
-  --font-display: var(--font-cormorant), Georgia, serif;
-  --font-body: var(--font-dm-sans), sans-serif;
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-body: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
 @media (prefers-reduced-motion: reduce) {

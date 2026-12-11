@@ -21,7 +21,7 @@ export default function Certificates() {
               <article className="cert-card">
                 {cert.image && (
                   <div className="cert-image-wrap">
-                    <Image src={cert.image} alt={`${cert.title} certificate`} fill className="cert-image" sizes="(max-width: 768px) 100vw, 33vw" />
+                    <Image src={cert.image} alt={`${cert.title} certificate`} fill className="cert-image" sizes="(max-width: 768px) 100vw, 33vw" loading="lazy" />
                   </div>
                 )}
                 <div className="cert-body">

@@ -334,7 +334,7 @@ export function CoverflowCarousel({
                   src={slide.src}
                   alt={slide.alt}
                   draggable={false}
-                  loading="eager"
+                  loading={Math.abs(index - selected) <= 2 ? "eager" : "lazy"}
                   decoding="async"
                   fetchPriority={index === selected ? "high" : "auto"}
                   className="h-full w-full select-none object-cover"

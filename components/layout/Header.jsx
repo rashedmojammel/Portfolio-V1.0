@@ -12,6 +12,7 @@ export default function Header() {
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll('section[id]'));
     let bounds = [];
+    let ticking = false;
 
     const measure = () => {
       bounds = sections.map((section) => ({
@@ -21,7 +22,8 @@ export default function Header() {
       }));
     };
 
-    const onScroll = () => {
+    const update = () => {
+      ticking = false;
       const y = window.scrollY;
       const max = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
       setScrolled(y > 20);
@@ -31,10 +33,16 @@ export default function Header() {
       if (active) setActiveHref(`#${active.id}`);
     };
 
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(update);
+    };
+
     measure();
-    onScroll();
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', measure);
+    window.addEventListener('resize', measure, { passive: true });
     window.addEventListener('load', measure);
     return () => {
       window.removeEventListener('scroll', onScroll);
@@ -51,7 +59,7 @@ export default function Header() {
       <div className="container header-inner">
         <a href="#home" className="brand" aria-label="Go to homepage" onClick={close}>
           <span className="brand-mark brand-mark-photo">
-            <img src="/img/Header_profile_photo.png" alt="Rashedul Alam" className="brand-mark-img" />
+            <img src="/img/Header_profile_photo_small.png" alt="Rashedul Alam" className="brand-mark-img" width="40" height="40" loading="eager" decoding="async" />
           </span>
           <span className="brand-name">
             <span className="brand-title">Rashedul Alam</span>
