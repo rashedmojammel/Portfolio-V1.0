@@ -1,7 +1,7 @@
 <div align="center">
 
-# RASHEDUL ALAM
-### DevOps Engineer · Linux Systems Administrator · Full-Stack Developer
+# RASHEDUL ALAM 
+### DevOps Engineer · Linux Systems Administrator
 
 [![Next.js](https://img.shields.io/badge/Next.js_15-App_Router-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React_19-UI_Engine-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
