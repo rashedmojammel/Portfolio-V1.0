@@ -742,7 +742,7 @@ ul { list-style: none; }
   overflow: hidden;
   padding-top: 42px;
   padding-bottom: 42px;
-  background: #F6F4F0;
+  background: transparent;
 }
 .experience-grid-bg {
   position: absolute;
