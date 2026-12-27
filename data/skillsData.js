@@ -92,6 +92,16 @@ export const BRAND_COLORS = {
   Vercel: '#111111',
   Kubernetes: '#326CE5',
   Terraform: '#844FBA',
+  // Experience & infrastructure extras
+  Ubuntu: '#E95420',
+  'Proxmox VE': '#E57000',
+  VirtualBox: '#2F61B4',
+  PrismERP: '#7C3AED',
+  systemd: '#475569',
+  firewalld: '#EF4444',
+  Backups: '#0EA5E9',
+  Diagnostics: '#EA580C',
+  Support: '#0D9488',
 };
 
 export const skillCategories = [
