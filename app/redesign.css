@@ -39,6 +39,7 @@ body {
   color: var(--ink);
   line-height: 1.6;
   overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   position: relative;
 }
