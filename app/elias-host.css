@@ -306,3 +306,9 @@
   object-fit: cover;
   display: block;
 }
+
+/* Let the global starfield show through the hero. */
+.portfolio-elias.ea-hero,
+.portfolio-elias.bg-ea-page {
+  background-color: transparent !important;
+}
