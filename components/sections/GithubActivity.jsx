@@ -1,6 +1,7 @@
 import Icon from '@/components/ui/Icon';
 import Image from 'next/image';
 import Reveal from '@/components/ui/Reveal';
+import ContributionSkyline from '@/components/ui/contribution-skyline';
 import { GITHUB_USERNAME } from '@/data/siteConfig';
 
 async function getGithubProfile() {
@@ -80,6 +81,11 @@ function getTopLanguages(repos) {
     .map(([name]) => name);
 }
 
+const CONTRIBUTION_PALETTE = {
+  light: ['#d7e7dc', '#9fceb4', '#4fa97a', '#1f6f55'],
+  dark: ['#163b2d', '#1f6f55', '#4fa97a', '#bfe3d1'],
+};
+
 export default async function GithubActivity() {
   const [profile, repos, contributions] = await Promise.all([
     getGithubProfile(),
@@ -122,6 +128,10 @@ export default async function GithubActivity() {
     contributionDays.reduce((sum, day) => sum + (day.count || 0), 0);
   const activeDays = contributionDays.filter((day) => (day.count || 0) > 0).length;
   const totalTrackedDays = contributionDays.length;
+  const skylineData = contributionDays
+    .filter((day) => day?.date)
+    .map((day) => ({ date: day.date, count: Number(day.count) || 0 }));
+  const endDate = skylineData.length ? skylineData[skylineData.length - 1].date : undefined;
 
   const topRepos = getTopRepos(repos);
   const topLanguages = getTopLanguages(repos);
@@ -252,31 +262,39 @@ export default async function GithubActivity() {
                 </div>
               </div>
 
-              <div className="github-graph-frame">
-                <div className="github-chart-scroll">
-                  <Image
-                    className="github-contrib-graph"
-                    src={`https://ghchart.rshah.org/2f9b7a/${GITHUB_USERNAME}`}
-                    alt={`GitHub contribution graph for ${profile?.login || GITHUB_USERNAME}`}
-                    width={900}
-                    height={140}
-                    unoptimized
-                    loading="lazy"
+              <div className="github-skyline-wrap">
+                {skylineData.length > 0 ? (
+                  <ContributionSkyline
+                    data={skylineData}
+                    endDate={endDate}
+                    defaultView="2d"
+                    palette={CONTRIBUTION_PALETTE}
+                    title={null}
+                    showStats={false}
+                    footer={null}
+                    className="github-skyline"
                   />
-                </div>
+                ) : (
+                  <div className="github-chart-scroll">
+                    <Image
+                      className="github-contrib-graph"
+                      src={`https://ghchart.rshah.org/2f9b7a/${GITHUB_USERNAME}`}
+                      alt={`GitHub contribution graph for ${profile?.login || GITHUB_USERNAME}`}
+                      width={900}
+                      height={140}
+                      unoptimized
+                      loading="lazy"
+                    />
+                  </div>
+                )}
               </div>
 
               <div className="github-graph-bottom">
-                <div className="github-legend">
-                  <span className="github-legend-label">Less</span>
-                  <span className="github-legend-swatch" style={{ background: '#E7ECE8' }} />
-                  <span className="github-legend-swatch" style={{ background: '#BFE3D1' }} />
-                  <span className="github-legend-swatch" style={{ background: '#7FC7A2' }} />
-                  <span className="github-legend-swatch" style={{ background: '#3FA97A' }} />
-                  <span className="github-legend-swatch" style={{ background: '#1F7F5C' }} />
-                  <span className="github-legend-label">More</span>
-                </div>
-                <p className="github-note">Contribution graph reflects public GitHub activity.</p>
+                <p className="github-note">
+                  {skylineData.length > 0
+                    ? 'Interactive 2D/3D view built from live GitHub contribution data.'
+                    : 'Contribution graph reflects public GitHub activity.'}
+                </p>
               </div>
 
               {(topRepos.length > 0 || topLanguages.length > 0) && (
