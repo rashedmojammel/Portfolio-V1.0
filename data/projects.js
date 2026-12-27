@@ -447,3 +447,35 @@ export const projects = [
   },
 
 ];
+
+// Normalize live, GitHub, and YouTube URLs across the different link shapes above.
+export function getProjectLinks(project) {
+  if (!project) return { liveUrl: '', githubUrl: '', youtubeUrl: '' };
+  const linkList = Array.isArray(project.links) ? project.links : [];
+  const isExternal = (href) => /^https?:\/\//i.test(href || '');
+
+  const githubFromLinks =
+    linkList.find(
+      (l) =>
+        /github/i.test(l.label || '') ||
+        /github/i.test(l.icon || '') ||
+        /github\.com/i.test(l.href || '')
+    )?.href || '';
+  const githubUrl = project.githubUrl || project.repoUrl || project.github || githubFromLinks || '';
+
+  const externalLink = linkList.find((l) => {
+    const href = l.href || '';
+    return (
+      isExternal(href) &&
+      !/github\.com/i.test(href) &&
+      !/youtu\.be|youtube\.com/i.test(href)
+    );
+  })?.href || '';
+  const liveUrl = project.liveUrl || project.demoUrl || project.url || externalLink || '';
+
+  const youtubeFromLinks = linkList.find((l) => /youtu\.be|youtube\.com/i.test(l.href || ''))?.href || '';
+  const youtubeUrl =
+    youtubeFromLinks || (project.youtubeId ? `https://www.youtube.com/watch?v=${project.youtubeId}` : '');
+
+  return { liveUrl, githubUrl, youtubeUrl };
+}
