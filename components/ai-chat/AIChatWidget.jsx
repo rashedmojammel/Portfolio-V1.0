@@ -307,6 +307,7 @@ export default function AIChatWidget() {
         ref={fabRef}
         aria-label={open ? 'Close AI Assistant' : 'Open AI Assistant'}
         aria-expanded={open}
+        aria-controls="ai-popup"
         onClick={() => {
           if (open) closeChat();
           else {
@@ -316,8 +317,11 @@ export default function AIChatWidget() {
         }}
       >
         <span className="ai-fab-icon"><Icon name={open ? 'fas fa-times' : 'fas fa-robot'} /></span>
-        <span className="ai-fab-label">Let&apos;s Talk</span>
-        <span className="ai-fab-pulse"></span>
+        <span className="ai-fab-copy">
+          <span className="ai-fab-label">Ask my AI</span>
+          <span className="ai-fab-sub">Quick answers</span>
+        </span>
+        <span className="ai-fab-pulse" aria-hidden="true"></span>
       </button>
 
       <div
