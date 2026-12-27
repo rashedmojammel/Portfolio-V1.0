@@ -178,7 +178,8 @@ Portfolio.me/
 │   └── style2.css                  # Design tokens, dark/light themes, animations
 ├── components/
 │   ├── ai-chat/
-│   │   └── AIChatWidget.jsx        # Floating glassmorphism "Let's Talk" assistant
+│   │   ├── AIAssistant.jsx         # Minimal editorial side-drawer portfolio assistant
+│   │   └── AIChatWidgetLoader.jsx  # Client-only dynamic loader
 │   ├── home/
 │   │   ├── Hero.jsx                # Masked typography hero section
 │   │   ├── ImageSlider.jsx         # Blur-fade portrait carousel
