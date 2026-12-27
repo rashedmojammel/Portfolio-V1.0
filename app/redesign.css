@@ -1003,7 +1003,7 @@ ul { list-style: none; }
   overflow: hidden;
   padding-top: 42px;
   padding-bottom: 42px;
-  background: #F7F5F0;
+  background: transparent;
   border-top: 1px solid rgba(28,28,26,0.1);
   border-bottom: 1px solid rgba(28,28,26,0.1);
 }
