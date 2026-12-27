@@ -5,6 +5,7 @@
 // because the existing stylesheet targets `.some-parent i` in many places.
 
 import {
+  FaArrowLeft,
   FaArrowRight,
   FaArrowUp,
   FaAward,
@@ -102,6 +103,7 @@ import {
 } from 'react-icons/fa6';
 
 const ICONS = {
+  'fa-arrow-left': FaArrowLeft,
   'fa-arrow-right': FaArrowRight,
   'fa-arrow-up': FaArrowUp,
   'fa-arrow-up-right-from-square': FaArrowUpRightFromSquare,
