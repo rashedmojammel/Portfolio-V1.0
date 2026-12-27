@@ -66,9 +66,17 @@ ul { list-style: none; }
   position: relative;
 }
 .section-alt {
-  background: var(--bg-alt);
+  background: rgba(239, 235, 229, 0.42);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
+}
+.site-main {
+  position: relative;
+  z-index: 1;
+}
+.site-footer {
+  position: relative;
+  z-index: 1;
 }
 .section-kicker {
   display: inline-flex;
