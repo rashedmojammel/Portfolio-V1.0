@@ -27,14 +27,19 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 20px); }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 20px);
+  background: transparent;
+}
 body {
   font-family: var(--font-body);
-  background: var(--bg);
+  background: transparent !important;
   color: var(--ink);
   line-height: 1.6;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  position: relative;
 }
 img { max-width: 100%; display: block; }
 section { overflow-x: clip; }
