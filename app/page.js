@@ -2,6 +2,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import Hero from '@/components/home/Hero';
 import dynamic from 'next/dynamic';
+import StarField from '@/components/layout/StarField';
 
 const About = dynamic(() => import('@/components/sections/About'));
 const Experience = dynamic(() => import('@/components/sections/Experience'));
@@ -15,8 +16,9 @@ const BeyondTheCode = dynamic(() => import('@/components/sections/BeyondTheCode'
 export default function Home() {
   return (
     <>
+      <StarField />
       <Header />
-      <main>
+      <main className="site-main">
         <Hero />
         <About />
         <Experience />
