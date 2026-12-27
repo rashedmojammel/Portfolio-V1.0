@@ -1286,7 +1286,7 @@ ul { list-style: none; }
   overflow: hidden;
   padding-top: 42px;
   padding-bottom: 42px;
-  background: #F6F4F0;
+  background: transparent;
 }
 .github-grid-bg {
   position: absolute; inset: 0;
