@@ -374,6 +374,13 @@ export default function AIChatWidget() {
             onScroll={handleMessagesScroll}
             data-lenis-prevent=""
           >
+            {!messages.length && (
+              <div className="ama-empty-state">
+                <div className="ama-empty-icon"><Icon name="fas fa-robot" /></div>
+                <p className="ama-empty-title">Hi, I&apos;m Rashed&apos;s portfolio assistant.</p>
+                <p className="ama-empty-text">Ask about projects, skills, experience, or the best way to contact him.</p>
+              </div>
+            )}
             {messages.map((message, index) =>
               message.role === 'bot' ? (
                 <div className="ama-bubble ama-bubble-bot" key={index}>
