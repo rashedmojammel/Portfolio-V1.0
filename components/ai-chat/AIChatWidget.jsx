@@ -338,11 +338,12 @@ export default function AIChatWidget() {
             <div className="ai-popup-header-left">
               <div className="ai-popup-avatar">
                 <Icon name="fas fa-robot" />
-                <span className="ai-popup-online"></span>
+                <span className="ai-popup-online" aria-hidden="true"></span>
               </div>
-              <div>
+              <div className="ai-popup-heading">
+                <p className="ai-popup-eyebrow">Portfolio assistant</p>
                 <div className="ai-popup-name">Rashed&apos;s AI</div>
-                <div className="ai-popup-status">Ask me anything ✦</div>
+                <div className="ai-popup-status"><span className="ai-status-dot" aria-hidden="true"></span>Online · Ask about my work</div>
               </div>
             </div>
             <button className="ai-popup-close" aria-label="Close chat" onClick={closeChat}>
