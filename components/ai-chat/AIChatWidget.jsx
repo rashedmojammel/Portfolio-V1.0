@@ -408,7 +408,7 @@ export default function AIChatWidget() {
                 type="text"
                 id="ama-input"
                 ref={inputRef}
-                placeholder="Ask me anything about Rashedul…"
+                placeholder="Ask about projects, skills, experience..."
                 autoComplete="off"
                 maxLength={300}
                 value={input}
