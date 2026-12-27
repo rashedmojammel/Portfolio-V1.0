@@ -352,16 +352,19 @@ export default function AIChatWidget() {
           </div>
 
           <div className={`ama-suggestions ${suggestionsHidden ? 'ama-suggestions-hidden' : ''}`}>
-            {SUGGESTED_QUESTIONS.map((suggestion) => (
-              <button
-                key={suggestion.label}
-                className="ama-suggestion-btn"
-                disabled={typing}
-                onClick={() => sendAMA(suggestion.q)}
-              >
-                <Icon name={suggestion.icon} /> {suggestion.label}
-              </button>
-            ))}
+            <p className="ama-suggestions-label">Suggested questions</p>
+            <div className="ama-suggestions-list">
+              {SUGGESTED_QUESTIONS.map((suggestion) => (
+                <button
+                  key={suggestion.label}
+                  className="ama-suggestion-btn"
+                  disabled={typing}
+                  onClick={() => sendAMA(suggestion.q)}
+                >
+                  <Icon name={suggestion.icon} /> {suggestion.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div
