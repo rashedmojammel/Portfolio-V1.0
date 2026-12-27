@@ -119,6 +119,48 @@ export const projects = [
 
 
   // ================= FULL-STACK APPLICATIONS =================
+
+{
+  id: 'medbridge',
+  category: 'fullstack',
+  tag: 'Next.js · TypeScript · NestJS · PostgreSQL · Socket.IO',
+  title: 'MedBridge — Rural Healthcare Consultation Platform',
+  cardDesc: 'Bilingual telemedicine platform connecting rural patients with doctors, community health workers, and pharmacists.',
+  modalTag: 'Full-Stack Healthcare Web Application',
+  description:
+    'Collaboratively developed MedBridge, a full-stack rural healthcare consultation platform designed to improve access to healthcare in underserved communities. Contributed to the Patient and Doctor modules, implementing patient health dashboards, appointment scheduling, real-time chat consultations, digital prescriptions, and doctor availability management. The platform supports five distinct user roles with role-based access control, community health worker-assisted patient registration, vital-sign monitoring with automated triage suggestions, emergency alerts, pharmacy inventory management, and referral workflows. Implemented real-time communication using Socket.IO and bilingual English/Bangla support. Built with Next.js and TypeScript on the frontend, NestJS on the backend, and PostgreSQL with TypeORM for data management.',
+  tech: [
+    { icon: 'fab fa-react', label: 'Next.js 16' },
+    { label: 'TypeScript', textOnly: true },
+    { icon: 'fab fa-node-js', label: 'NestJS' },
+    { icon: 'fas fa-database', label: 'PostgreSQL' },
+    { label: 'TypeORM', textOnly: true },
+    { icon: 'fas fa-bolt', label: 'Socket.IO' },
+    { icon: 'fas fa-shield-alt', label: 'JWT Authentication' },
+    { icon: 'fas fa-wind', label: 'Tailwind CSS' },
+    { label: 'TanStack Query', textOnly: true },
+  ],
+  screenshot: '/img/projects/MedBridge.png',
+  liveUrl: 'https://medbridgecare.vercel.app/',
+  links: [
+    {
+      label: 'Frontend Repository',
+      icon: 'fab fa-github',
+      href: 'https://github.com/rashedmojammel/MedBridge-Frontend'
+    },
+    {
+      label: 'Backend Repository',
+      icon: 'fab fa-github',
+      href: 'https://github.com/rashedmojammel/MedBridge-Backend'
+    },
+    {
+      label: 'Live Platform',
+      icon: 'fa-solid fa-link',
+      href: 'https://medbridgecare.vercel.app/'
+    },
+  ],
+},
+
   {
     id: 'fable',
     category: 'fullstack',
