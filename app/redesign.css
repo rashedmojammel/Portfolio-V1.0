@@ -1463,7 +1463,7 @@ ul { list-style: none; }
   position: relative;
   min-height: 100svh;
   overflow: hidden;
-  background: #F3F0EA;
+  background: rgba(243,240,234,0.5);
   color: var(--ink);
   border-top: 1px solid var(--line);
   display: flex;
