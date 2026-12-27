@@ -3,6 +3,7 @@ import Footer from '@/components/layout/Footer';
 import Hero from '@/components/home/Hero';
 import dynamic from 'next/dynamic';
 import StarField from '@/components/layout/StarField';
+import AIChatWidgetLoader from '@/components/ai-chat/AIChatWidgetLoader';
 
 const About = dynamic(() => import('@/components/sections/About'));
 const Experience = dynamic(() => import('@/components/sections/Experience'));
@@ -30,6 +31,7 @@ export default function Home() {
         {/* <Contact /> */}
       </main>
       <Footer />
+      <AIChatWidgetLoader />
     </>
   );
 }
