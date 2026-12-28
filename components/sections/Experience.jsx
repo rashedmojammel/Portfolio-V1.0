@@ -117,6 +117,7 @@ const TAG_ICON_MAP = {
   systemd: FaTerminal,
   firewalld: FaShieldAlt,
   Backups: FaDatabase,
+  pg_dump: FaDatabase,
   Jenkins: SiJenkins,
   'CI/CD': FaCodeBranch,
   Automation: FaCogs,
@@ -132,6 +133,8 @@ const TAG_ICON_MAP = {
 // and give non-brand tags their own distinct, readable accent colors.
 const TAG_COLOR_OVERRIDES = {
   MariaDB: '#00838F',
+  pg_dump: '#4169E1',
+  'Burp Suite': '#E0531A',
   systemd: '#2563EB',
   firewalld: '#EF4444',
   'CI/CD': '#2563EB',
