@@ -1,22 +1,203 @@
 'use client';
 
-import { FaCalendarAlt, FaCheck, FaMapMarkerAlt } from 'react-icons/fa';
+import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import Image from 'next/image';
+import {
+  FaBug,
+  FaCalendarAlt,
+  FaCodeBranch,
+  FaCogs,
+  FaDatabase,
+  FaExternalLinkAlt,
+  FaGlobe,
+  FaHeadset,
+  FaLayerGroup,
+  FaMicrochip,
+  FaShieldAlt,
+  FaTerminal,
+  FaTools,
+} from 'react-icons/fa';
+import {
+  SiRockylinux,
+  SiUbuntu,
+  SiProxmox,
+  SiPodman,
+  SiNginx,
+  SiPostgresql,
+  SiMariadb,
+  SiVirtualbox,
+  SiJenkins,
+  SiBurpsuite,
+} from 'react-icons/si';
+import Icon from '@/components/ui/Icon';
 import Reveal from '@/components/ui/Reveal';
+import { useLenis } from '@/components/layout/SmoothScroll';
+import { BRAND_COLORS } from '../../data/skillsData';
+import { INTERNSHIP_VLOG_URL } from '../../data/siteConfig';
 
-const HIGHLIGHTS = [
-  { title: 'Rocky Linux & Ubuntu', subtitle: 'Server Administration' },
-  { title: 'Proxmox VE & Podman', subtitle: 'Virtualization & Containers' },
-  { title: 'PostgreSQL & MariaDB', subtitle: 'Database Operations' },
-  { title: 'PrismERP', subtitle: 'ERP Application Support' },
+// ─────────────────────────────────────────────────────────────────────────────
+// INTERNSHIP PHOTOS — real screenshots/photos in public/img/internship/
+// Each milestone renders its real photo via next/image and opens in a click-to-zoom
+// lightbox (full uncropped preview via object-fit: contain + arrow-key navigation).
+// ─────────────────────────────────────────────────────────────────────────────
+const JOURNEY_STEPS = [
+  {
+    id: 'linux',
+    theme: 'linux',
+    stage: 'Server Foundations',
+    title: 'Linux & Server Operations',
+    description:
+      'Administering Rocky Linux and Ubuntu servers — inspecting system identity, SSH access, permissions, Nginx reverse proxies, firewalld rules, and systemd services.',
+    tags: ['Rocky Linux', 'systemd', 'Nginx'],
+    photoHint: 'Rocky Linux terminal',
+    alt: 'Rocky Linux hostnamectl system information in terminal',
+    src: '/img/internship/Linux.jpg',
+  },
+  {
+    id: 'databases',
+    theme: 'databases',
+    stage: 'Database Operations',
+    title: 'Databases, Backups & Recovery',
+    description:
+      'Inspecting and managing PostgreSQL and MariaDB databases — running dump, backup, migration, and restoration workflows to keep application data safe.',
+    tags: ['PostgreSQL', 'Backups', 'MariaDB'],
+    photoHint: 'PostgreSQL backup & dump',
+    alt: 'PostgreSQL database listing during backup and dump operation in terminal',
+    src: '/img/internship/Database Backup and Dump Operation.png',
+  },
+  {
+    id: 'cicd',
+    theme: 'cicd',
+    stage: 'CI/CD & Automation',
+    title: 'Jenkins CI/CD Automation',
+    description:
+      'Configuring and monitoring Jenkins build jobs such as Portfolio-CICD to automate continuous integration and keep delivery workflows repeatable.',
+    tags: ['Jenkins', 'CI/CD', 'Automation'],
+    photoHint: 'Jenkins CI/CD dashboard',
+    alt: 'Jenkins dashboard showing Portfolio-CICD build history',
+    src: '/img/internship/Jenkins Homepage.png',
+  },
+  {
+    id: 'security',
+    theme: 'security',
+    stage: 'Application Security',
+    title: 'Web Security & Vulnerability Scanning',
+    description:
+      'Running automated crawl and audit scans with Burp Suite Professional to uncover web vulnerabilities such as DOM-based issues and security misconfigurations.',
+    tags: ['Burp Suite', 'Web Security', 'VAPT'],
+    photoHint: 'Burp Suite crawl & audit',
+    alt: 'Burp Suite Professional dashboard showing crawl and audit results',
+    src: '/img/internship/Burp Suite Professional Dashboard Showing Crawl and Audit Results.png',
+  },
+  {
+    id: 'hardware',
+    theme: 'hardware',
+    stage: 'Infrastructure Support',
+    title: 'Hardware & Infrastructure Support',
+    description:
+      'Diagnosing and maintaining physical hardware and workstation infrastructure alongside day-to-day PrismERP and IT support operations.',
+    tags: ['Hardware', 'Diagnostics', 'Support'],
+    photoHint: 'Hardware diagnostics',
+    alt: 'Physical hardware inspection during infrastructure support',
+    src: '/img/internship/Hardware.jpeg',
+  },
 ];
 
-const RESPONSIBILITIES = [
-  'Administering Rocky Linux and Ubuntu server environments, including SSH access, Linux permissions, and system troubleshooting.',
-  'Configuring and managing Nginx reverse proxies, firewalld rules, and systemd services.',
-  'Working with Proxmox VE and Oracle VirtualBox to manage virtualized environments.',
-  'Performing database backup, dump, migration, and restoration tasks involving PostgreSQL and MariaDB.',
-  'Supporting ERP application operations and troubleshooting PrismERP-related issues.',
-  'Performing hardware diagnostics and infrastructure troubleshooting.',
+const TAG_ICON_MAP = {
+  'Rocky Linux': SiRockylinux,
+  Ubuntu: SiUbuntu,
+  Nginx: SiNginx,
+  Podman: SiPodman,
+  'Proxmox VE': SiProxmox,
+  PostgreSQL: SiPostgresql,
+  MariaDB: SiMariadb,
+  VirtualBox: SiVirtualbox,
+  PrismERP: FaLayerGroup,
+  systemd: FaTerminal,
+  firewalld: FaShieldAlt,
+  Backups: FaDatabase,
+  Jenkins: SiJenkins,
+  'CI/CD': FaCodeBranch,
+  Automation: FaCogs,
+  'Burp Suite': SiBurpsuite,
+  'Web Security': FaShieldAlt,
+  VAPT: FaBug,
+  Hardware: FaMicrochip,
+  Diagnostics: FaTools,
+  Support: FaHeadset,
+};
+
+// Local accent overrides brighten very dark brand hexes (e.g. MariaDB #003545)
+// and give non-brand tags their own distinct, readable accent colors.
+const TAG_COLOR_OVERRIDES = {
+  MariaDB: '#00838F',
+  systemd: '#2563EB',
+  firewalld: '#EF4444',
+  'CI/CD': '#2563EB',
+  Automation: '#7C3AED',
+  'Web Security': '#E11D48',
+  VAPT: '#EA580C',
+  Hardware: '#7C3AED',
+};
+
+function TechTag({ label }) {
+  const TagIcon = TAG_ICON_MAP[label];
+  const color = TAG_COLOR_OVERRIDES[label] || BRAND_COLORS[label];
+  return (
+    <span className="experience-tag">
+      {TagIcon && <TagIcon style={color ? { color } : undefined} aria-hidden="true" />}
+      <span>{label}</span>
+    </span>
+  );
+}
+
+const HIGHLIGHTS = [
+  {
+    icons: [
+      { Cmp: SiRockylinux, color: BRAND_COLORS['Rocky Linux'] },
+      { Cmp: SiUbuntu, color: BRAND_COLORS.Ubuntu },
+    ],
+    tint: 'linux',
+    title: 'Rocky Linux & Ubuntu',
+    subtitle: 'Server Administration',
+  },
+  {
+    icons: [
+      { Cmp: SiProxmox, color: BRAND_COLORS['Proxmox VE'] },
+      { Cmp: SiPodman, color: BRAND_COLORS.Podman },
+    ],
+    tint: 'container',
+    title: 'Proxmox VE & Podman',
+    subtitle: 'Virtualization & Containers',
+  },
+  {
+    icons: [
+      { Cmp: SiPostgresql, color: BRAND_COLORS.PostgreSQL },
+      { Cmp: SiMariadb, color: '#00838F' },
+    ],
+    tint: 'db',
+    title: 'PostgreSQL & MariaDB',
+    subtitle: 'Database Operations',
+  },
+  {
+    icons: [{ Cmp: SiJenkins, color: BRAND_COLORS.Jenkins }],
+    tint: 'ci',
+    title: 'Jenkins',
+    subtitle: 'CI/CD Automation',
+  },
+  {
+    icons: [{ Cmp: SiBurpsuite, color: BRAND_COLORS['Burp Suite'] }],
+    tint: 'sec',
+    title: 'Burp Suite',
+    subtitle: 'Security Testing',
+  },
+  {
+    icons: [{ Cmp: FaLayerGroup, color: BRAND_COLORS.PrismERP }],
+    tint: 'erp',
+    title: 'PrismERP',
+    subtitle: 'ERP Application Support',
+  },
 ];
 
 const STACK = [
@@ -27,97 +208,283 @@ const STACK = [
   'Proxmox VE',
   'PostgreSQL',
   'MariaDB',
+  'Jenkins',
+  'Burp Suite',
   'PrismERP',
   'systemd',
   'firewalld',
 ];
 
+function StepVisual({ step, index, inLightbox = false }) {
+  return (
+    <>
+      <Image
+        src={step.src}
+        alt={step.alt || step.title}
+        fill
+        sizes={
+          inLightbox
+            ? '(max-width: 900px) 94vw, 900px'
+            : '(max-width: 760px) calc(100vw - 110px), (max-width: 1100px) 220px, 190px'
+        }
+        className="experience-media-img"
+      />
+
+      {!inLightbox && (
+        <>
+          <span className="experience-media-badge">{String(index + 1).padStart(2, '0')}</span>
+          <span className="experience-media-caption">{step.photoHint}</span>
+          <span className="experience-media-zoom" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+            </svg>
+          </span>
+        </>
+      )}
+    </>
+  );
+}
+
+function ExperienceLightbox({ steps, index, onClose, onNavigate }) {
+  const lenis = useLenis();
+  const isOpen = index !== null;
+  const active = isOpen ? steps[index] : null;
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const previousScrollY = window.scrollY;
+    document.body.style.overflow = 'hidden';
+    lenis?.stop();
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowRight') onNavigate(1);
+      else if (e.key === 'ArrowLeft') onNavigate(-1);
+    };
+    document.addEventListener('keydown', onKey);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      lenis?.start();
+      if (lenis) lenis.scrollTo(previousScrollY, { immediate: true, force: true });
+      else window.scrollTo({ top: previousScrollY, behavior: 'instant' });
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [isOpen, onClose, onNavigate, lenis]);
+
+  if (!active) return null;
+
+  return (
+    <div
+      className="modal open experience-lightbox"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${active.title} preview`}
+      data-lenis-prevent
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div className="experience-lightbox-box" data-lenis-prevent>
+        <button type="button" className="experience-lightbox-close" onClick={onClose} aria-label="Close preview">
+          <Icon name="fas fa-times" />
+        </button>
+
+        <div className="experience-lightbox-stage">
+          <StepVisual step={active} index={index} inLightbox />
+        </div>
+
+        <div className="experience-lightbox-footer">
+          <div className="experience-lightbox-info">
+            <p className="experience-lightbox-stage-label">{active.stage}</p>
+            <h3>{active.title}</h3>
+            <p className="experience-lightbox-desc">{active.description}</p>
+            <div className="experience-step-tags experience-lightbox-tags">
+              {active.tags.map((tag) => (
+                <TechTag key={tag} label={tag} />
+              ))}
+            </div>
+          </div>
+          <div className="experience-lightbox-controls">
+            <span className="experience-lightbox-count">
+              {String(index + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}
+            </span>
+            <button type="button" onClick={() => onNavigate(-1)} aria-label="Previous photo" className="experience-lightbox-nav">
+              <Icon name="fas fa-arrow-left" />
+            </button>
+            <button type="button" onClick={() => onNavigate(1)} aria-label="Next photo" className="experience-lightbox-nav">
+              <Icon name="fas fa-arrow-right" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Experience() {
+  const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => { setMounted(true); }, []);
+
+  const closeLightbox = useCallback(() => setLightboxIndex(null), []);
+  const navigateLightbox = useCallback((dir) => {
+    setLightboxIndex((prev) => (prev === null ? null : (prev + dir + JOURNEY_STEPS.length) % JOURNEY_STEPS.length));
+  }, []);
+
   return (
     <section className="section experience-section" id="experience">
       <div className="experience-grid-bg" aria-hidden="true" />
       <div className="container experience-container">
-        <div className="experience-heading">
+        <div className="section-heading experience-heading">
           <div className="experience-heading-left">
-            <p className="experience-kicker">
-              <span className="experience-kicker-dot" aria-hidden="true" />
-              <span>03 // EXPERIENCE</span>
-            </p>
-            <h2 className="experience-title">
-              <span className="experience-title-main">
-                PROFESSIONAL <span className="experience-title-accent">EXPERIENCE,</span>
-              </span>
-              <span className="experience-title-serif">hands-on.</span>
+            <p className="section-kicker experience-kicker">03 // EXPERIENCE</p>
+            <h2 className="section-title experience-title">
+              My internship <em>journey.</em>
             </h2>
           </div>
-          <p className="experience-subtitle">
-            System administration, Linux infrastructure, database operations, and enterprise application support.
-          </p>
+          <div className="experience-heading-right">
+            <p className="section-desc experience-subtitle">
+              System administration, Linux infrastructure, CI/CD, database operations, security testing,
+              and enterprise application support at Divine IT Limited.
+            </p>
+            {/* Link is set in data/siteConfig.js -> INTERNSHIP_VLOG_URL */}
+            <a
+              href={INTERNSHIP_VLOG_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="experience-vlog-btn"
+            >
+              <span className="experience-vlog-icon" aria-hidden="true">
+                <FaGlobe />
+              </span>
+              <span>Explore my vlog</span>
+              <FaExternalLinkAlt className="experience-vlog-arrow" aria-hidden="true" />
+            </a>
+          </div>
         </div>
 
-        <Reveal>
-          <article className="experience-card">
-            <div className="experience-card-top">
-              <div className="experience-top-left">
-                <span className="experience-pill experience-pill-type">
-                  <span className="experience-pill-dot" aria-hidden="true" />
-                  INTERNSHIP
-                </span>
-                <span className="experience-pill experience-pill-current">Current</span>
-              </div>
-
-              <div className="experience-top-center">
-                <h3 className="experience-role">
-                  System Engineer Intern <span className="experience-role-sep">&middot;</span> Divine IT Limited
-                </h3>
-                <p className="experience-dept">System Administration &amp; PrismERP Support</p>
-              </div>
-
-              <div className="experience-top-right">
-                <span className="experience-meta">
-                  <FaCalendarAlt aria-hidden="true" />
-                  <span>Oct 2026 &ndash; Dec 2026</span>
-                </span>
-                <span className="experience-meta">
-                  <FaMapMarkerAlt aria-hidden="true" />
-                  <span>Dhaka, Bangladesh</span>
-                </span>
-              </div>
+        <div className="experience-journey">
+          {/* Left: Colorful milestone timeline with real photos */}
+          <div className="experience-timeline-card">
+            <div className="experience-timeline-head">
+              <p className="experience-block-label">Hands-on journey · 5 focus areas</p>
+              <span className="experience-timeline-range">01 — 05</span>
             </div>
 
-            <div className="experience-card-body">
-              <div className="experience-highlights">
-                {HIGHLIGHTS.map((item) => (
-                  <div className="experience-highlight" key={item.title}>
-                    <p className="experience-highlight-title">{item.title}</p>
-                    <p className="experience-highlight-sub">{item.subtitle}</p>
+            <div className="experience-rail">
+              {JOURNEY_STEPS.map((step, index) => (
+                <Reveal key={step.id} delay={index * 70} className={`experience-step experience-step--${step.theme}`}>
+                  <div className="experience-step-marker" aria-hidden="true">
+                    <span>{String(index + 1).padStart(2, '0')}</span>
                   </div>
-                ))}
-              </div>
 
-              <div className="experience-responsibilities">
-                <p className="experience-block-label">KEY RESPONSIBILITIES &amp; HANDS-ON ACTIVITIES</p>
-                <ul className="experience-points">
-                  {RESPONSIBILITIES.map((point) => (
-                    <li key={point} className="experience-point">
-                      <span className="experience-check" aria-hidden="true">
-                        <FaCheck />
-                      </span>
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+                  <button
+                    type="button"
+                    className="experience-step-media has-photo"
+                    onClick={() => setLightboxIndex(index)}
+                    aria-label={`Enlarge photo: ${step.title}`}
+                  >
+                    <StepVisual step={step} index={index} />
+                  </button>
 
-            <div className="experience-card-footer">
-              {STACK.map((tag) => (
-                <span className="experience-tag" key={tag}>{tag}</span>
+                  <div className="experience-step-body">
+                    <p className="experience-step-stage">{step.stage}</p>
+                    <h3 className="experience-step-title">{step.title}</h3>
+                    <p className="experience-step-desc">{step.description}</p>
+                    <div className="experience-step-tags">
+                      {step.tags.map((tag) => (
+                        <TechTag key={tag} label={tag} />
+                      ))}
+                    </div>
+                  </div>
+                </Reveal>
               ))}
             </div>
-          </article>
-        </Reveal>
+          </div>
+
+          {/* Right: Role summary + highlights */}
+          <div className="experience-side">
+            <Reveal delay={80}>
+              <article className="experience-role-card">
+                <div className="experience-pills">
+                  <span className="experience-pill experience-pill-type">
+                    <span className="experience-pill-dot" aria-hidden="true" />
+                    INTERNSHIP
+                  </span>
+                  <span className="experience-pill experience-pill-current">Current</span>
+                </div>
+
+                <div className="experience-role-head">
+                  <span className="experience-company-badge" aria-hidden="true">
+                    <Icon name="fas fa-building" />
+                  </span>
+                  <div>
+                    <h3 className="experience-role">System Engineer Intern</h3>
+                    <p className="experience-company">
+                      <span>Divine IT Limited</span>
+                    </p>
+                  </div>
+                </div>
+                <p className="experience-dept">System Administration &amp; PrismERP Support</p>
+
+                <div className="experience-meta-list">
+                  <span className="experience-meta">
+                    <FaCalendarAlt aria-hidden="true" className="experience-cal-icon" />
+                    <span>Oct 2026 &ndash; Dec 2026</span>
+                  </span>
+                  <span className="experience-meta">
+                    <Icon name="fas fa-location-dot" className="experience-pin-icon" />
+                    <span>Dhaka, Bangladesh</span>
+                  </span>
+                </div>
+
+                <div className="experience-stack-block">
+                  <p className="experience-block-label">TECH STACK</p>
+                  <div className="experience-stack-tags">
+                    {STACK.map((tag) => (
+                      <TechTag key={tag} label={tag} />
+                    ))}
+                  </div>
+                </div>
+              </article>
+            </Reveal>
+
+            <Reveal delay={150} className="experience-focus-reveal">
+              <article className="experience-role-card experience-focus-card">
+                <p className="experience-block-label">CORE HIGHLIGHTS</p>
+                <div className="experience-focus-grid">
+                  {HIGHLIGHTS.map((item) => (
+                    <div className="experience-focus-item" key={item.title}>
+                      <span className={`experience-focus-icon experience-focus-icon--${item.tint}`} aria-hidden="true">
+                        {item.icons.map(({ Cmp, color }, idx) => (
+                          <Cmp key={idx} style={{ color }} />
+                        ))}
+                      </span>
+                      <div>
+                        <p className="experience-highlight-title">{item.title}</p>
+                        <p className="experience-highlight-sub">{item.subtitle}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            </Reveal>
+          </div>
+        </div>
       </div>
+
+      {mounted &&
+        createPortal(
+          <ExperienceLightbox
+            steps={JOURNEY_STEPS}
+            index={lightboxIndex}
+            onClose={closeLightbox}
+            onNavigate={navigateLightbox}
+          />,
+          document.body
+        )}
     </section>
   );
 }
