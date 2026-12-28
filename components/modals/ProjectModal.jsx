@@ -2,14 +2,19 @@
 import Icon from '@/components/ui/Icon';
 
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useLenis } from '@/components/layout/SmoothScroll';
+import TechChip from '@/components/ui/TechChip';
+import DevOpsDiagram, { DIAGRAM_BY_ID } from '@/components/projects/DevOpsDiagram';
+import { getProjectLinks } from '../../data/projects';
 
-// Modal media priority: YouTube video > screenshot image > plain
-// "Visit Live Site" panel (used only when neither a video nor a
-// screenshot is available for the project).
+// Modal media priority: YouTube video > screenshot image > custom architecture
+// banner (for self-hosted labs without public screenshots or video demos).
 function ModalMedia({ project }) {
+  const { liveUrl } = getProjectLinks(project);
+
   if (project.youtubeId) {
     return (
       <iframe
@@ -32,9 +37,9 @@ function ModalMedia({ project }) {
           sizes="(max-width: 768px) 100vw, 800px"
           style={{ objectFit: 'cover' }}
         />
-        {project.liveUrl && (
+        {liveUrl && (
           <a
-            href={project.liveUrl}
+            href={liveUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="modal-screenshot-cta"
@@ -47,16 +52,25 @@ function ModalMedia({ project }) {
   }
 
   return (
-    <a
-      href={project.liveUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="modal-live-preview"
-    >
-      <Icon name="fas fa-globe" />
-      <span>Visit Live Site</span>
-      <Icon name="fas fa-arrow-up-right-from-square" />
-    </a>
+    <div className="modal-diag-wrap">
+      <DevOpsDiagram
+        variant={DIAGRAM_BY_ID[project.id] || 'cicd'}
+        layout="wide"
+        large
+      />
+      {liveUrl ? (
+        <a
+          href={liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="modal-screenshot-cta"
+        >
+          <Icon name="fas fa-arrow-up-right-from-square" /> Visit Live Site
+        </a>
+      ) : (
+        <span className="modal-arch-badge">Self-hosted lab · Architecture overview</span>
+      )}
+    </div>
   );
 }
 
@@ -88,7 +102,11 @@ export default function ProjectModal({ project, onClose }) {
     };
   }, [project, onClose, lenis]);
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  // Portal to body so the fixed backdrop is not trapped under <main>'s stacking
+  // context (which would put the z-index:1000 site header above the modal).
+  return createPortal(
     <AnimatePresence>
       {project && (
         <motion.div
@@ -114,7 +132,7 @@ export default function ProjectModal({ project, onClose }) {
             <button className="modal-close" onClick={onClose} aria-label="Close">
               <Icon name="fas fa-times" />
             </button>
-            <div className="modal-video-wrap">
+            <div className={`modal-video-wrap${project.youtubeId || project.screenshot ? '' : ' modal-video-wrap--diagram'}`}>
               <ModalMedia project={project} />
             </div>
             <div className="modal-content">
@@ -122,13 +140,14 @@ export default function ProjectModal({ project, onClose }) {
               <h2 id={`${project.id}-title`}>{project.title}</h2>
               <p>{project.description}</p>
               <div className="modal-tech">
-                {project.tech.map((t) =>
-                  t.textOnly ? (
-                    <span key={t.label}>{t.label}</span>
-                  ) : (
-                    <span key={t.label}><Icon name={t.icon} /> {t.label}</span>
-                  )
-                )}
+                {project.tech.map((t) => (
+                  <TechChip
+                    key={t.label}
+                    label={t.label}
+                    iconName={t.icon}
+                    className="modal-tech-chip"
+                  />
+                ))}
               </div>
               <div className="modal-links">
                 {project.links.map((link) => (
@@ -141,6 +160,7 @@ export default function ProjectModal({ project, onClose }) {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }
