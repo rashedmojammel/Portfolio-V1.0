@@ -9,7 +9,7 @@ export default function Certificates() {
       <div className="container">
         <div className="section-heading">
           <div>
-            <p className="section-kicker">Credentials</p>
+            <p className="section-kicker">06 // CERTIFICATES</p>
             <h2 className="section-title">Certificates &amp; <em>learning.</em></h2>
           </div>
           <p className="section-desc">Verified training that supports my technical foundation.</p>
