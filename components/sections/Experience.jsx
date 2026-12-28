@@ -48,10 +48,10 @@ const JOURNEY_STEPS = [
     stage: 'Server Foundations',
     title: 'Linux & Server Operations',
     description:
-      'Administering Rocky Linux and Ubuntu servers — inspecting system identity, SSH access, permissions, Nginx reverse proxies, firewalld rules, and systemd services.',
+      'Administering Rocky Linux and Ubuntu — inspecting OS and kernel details with hostnamectl and /etc/os-release, managing SSH, permissions, Nginx reverse proxies, firewalld, and systemd services.',
     tags: ['Rocky Linux', 'systemd', 'Nginx'],
-    photoHint: 'Rocky Linux terminal',
-    alt: 'Rocky Linux hostnamectl system information in terminal',
+    photoHint: 'Rocky Linux 10 system info',
+    alt: 'Rocky Linux 10 hostnamectl and os-release system details in terminal',
     src: '/img/internship/Linux.jpg',
   },
   {
@@ -60,10 +60,10 @@ const JOURNEY_STEPS = [
     stage: 'Database Operations',
     title: 'Databases, Backups & Recovery',
     description:
-      'Inspecting and managing PostgreSQL and MariaDB databases — running dump, backup, migration, and restoration workflows to keep application data safe.',
-    tags: ['PostgreSQL', 'Backups', 'MariaDB'],
-    photoHint: 'PostgreSQL backup & dump',
-    alt: 'PostgreSQL database listing during backup and dump operation in terminal',
+      'Managing PostgreSQL and MariaDB databases — listing and inspecting databases, generating SQL backups with pg_dump, and verifying dump files for safe recovery and migration.',
+    tags: ['PostgreSQL', 'pg_dump', 'Backups'],
+    photoHint: 'PostgreSQL pg_dump backup',
+    alt: 'PostgreSQL database listing and pg_dump SQL backup command in terminal',
     src: '/img/internship/Database Backup and Dump Operation.png',
   },
   {
@@ -72,10 +72,10 @@ const JOURNEY_STEPS = [
     stage: 'CI/CD & Automation',
     title: 'Jenkins CI/CD Automation',
     description:
-      'Configuring and monitoring Jenkins build jobs such as Portfolio-CICD to automate continuous integration and keep delivery workflows repeatable.',
+      'Running and monitoring Jenkins CI/CD jobs such as Portfolio-CICD — tracking build history, executor status, and pipeline run durations from the Jenkins dashboard.',
     tags: ['Jenkins', 'CI/CD', 'Automation'],
     photoHint: 'Jenkins CI/CD dashboard',
-    alt: 'Jenkins dashboard showing Portfolio-CICD build history',
+    alt: 'Jenkins dashboard showing Portfolio-CICD build history and executor status',
     src: '/img/internship/Jenkins Homepage.png',
   },
   {
