@@ -43,5 +43,8 @@ export const CV_PDF = '/img/Rashedmojammel_CV.pdf';
 
 export const VIDEO_CV_YOUTUBE_ID = '7fRzncCnhaY';
 
+// Used by the "Explore my vlog" button in the Experience section (opens in a new tab).
+export const INTERNSHIP_VLOG_URL = 'https://internsipjournal.vercel.app/';
+
 export const GOOGLE_SHEET_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbxEXJGDZyyWXR1_t115J7sfhWlM5wVBbm3mTSapTxhvsB_0fJPhaU53lrlx8JX8brHH/exec';
