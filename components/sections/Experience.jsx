@@ -218,24 +218,32 @@ const STACK = [
   'firewalld',
 ];
 
-function StepVisual({ step, index, inLightbox = false }) {
+const THUMB_SIZES =
+  '(max-width: 760px) calc(100vw - 110px), (max-width: 1100px) 240px, 206px';
+
+function StepVisual({ step, inLightbox = false }) {
   return (
     <>
+      {!inLightbox && (
+        <Image
+          src={step.src}
+          alt=""
+          aria-hidden="true"
+          fill
+          sizes={THUMB_SIZES}
+          className="experience-media-backdrop"
+        />
+      )}
       <Image
         src={step.src}
         alt={step.alt || step.title}
         fill
-        sizes={
-          inLightbox
-            ? '(max-width: 900px) 94vw, 900px'
-            : '(max-width: 760px) calc(100vw - 110px), (max-width: 1100px) 220px, 190px'
-        }
+        sizes={inLightbox ? '(max-width: 900px) 94vw, 900px' : THUMB_SIZES}
         className="experience-media-img"
       />
 
       {!inLightbox && (
         <>
-          <span className="experience-media-badge">{String(index + 1).padStart(2, '0')}</span>
           <span className="experience-media-caption">{step.photoHint}</span>
           <span className="experience-media-zoom" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -294,7 +302,7 @@ function ExperienceLightbox({ steps, index, onClose, onNavigate }) {
         </button>
 
         <div className="experience-lightbox-stage">
-          <StepVisual step={active} index={index} inLightbox />
+          <StepVisual step={active} inLightbox />
         </div>
 
         <div className="experience-lightbox-footer">
@@ -389,7 +397,7 @@ export default function Experience() {
                     onClick={() => setLightboxIndex(index)}
                     aria-label={`Enlarge photo: ${step.title}`}
                   >
-                    <StepVisual step={step} index={index} />
+                    <StepVisual step={step} />
                   </button>
 
                   <div className="experience-step-body">
