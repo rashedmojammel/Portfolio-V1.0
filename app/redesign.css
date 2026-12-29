@@ -4041,33 +4041,4 @@ ul { list-style: none; }
 body, html { background-color: #F6F4F0; }
 body { background: transparent !important; }
 
-/* GitHub contribution skyline integration */
-.github-skyline-wrap {
-  margin-top: 10px;
-  min-width: 0;
-}
-.github-skyline {
-  border-color: rgba(28,28,26,0.08) !important;
-  background: #fbfaf7 !important;
-  color: #1c1c1a !important;
-  box-shadow: none;
-}
-.github-skyline canvas {
-  max-width: 100%;
-}
 
-
-/* GitHub contribution skyline integration */
-.github-skyline-wrap {
-  margin-top: 10px;
-  min-width: 0;
-}
-.github-skyline {
-  border-color: rgba(28,28,26,0.08) !important;
-  background: #fbfaf7 !important;
-  color: #1c1c1a !important;
-  box-shadow: none;
-}
-.github-skyline canvas {
-  max-width: 100%;
-}
