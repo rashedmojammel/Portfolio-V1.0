@@ -518,6 +518,9 @@ ul { list-style: none; }
 .about-title { max-width: 640px; }
 .about-title em { color: var(--about-accent); }
 .about-subheadline { max-width: 400px; min-width: 0; font-size: 0.9rem; line-height: 1.7; }
+@media (max-width: 760px) {
+  .about-subheadline { max-width: none; width: 100%; }
+}
 
 .about-bento {
   display: grid;
