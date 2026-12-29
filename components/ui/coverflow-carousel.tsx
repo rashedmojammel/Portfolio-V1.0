@@ -67,24 +67,33 @@ export function CoverflowCarousel({
 }: CoverflowCarouselProps) {
   const count = slides.length;
 
+  const rootRef = React.useRef<HTMLDivElement>(null);
   const frameRef = React.useRef<HTMLDivElement>(null);
   const cardRefs = React.useRef<(HTMLDivElement | null)[]>([]);
   /** Fractional card index at the centre. The single source of truth. */
   const posRef = React.useRef(0);
+  /** Current velocity in cards/sec — keeps motion continuous when a new
+      target interrupts an in-flight settle (no stop-and-go jerks). */
+  const velRef = React.useRef(0);
   /** Where the current settle is headed. Stepping off `pos` instead would
       swallow a keypress that lands mid-flight, before the round-off moves. */
   const targetRef = React.useRef(0);
   const widthRef = React.useRef(0);
   const rafRef = React.useRef<number | null>(null);
+  const dragPaintRafRef = React.useRef<number | null>(null);
   const dragRef = React.useRef<{
     id: number;
     x: number;
     pos: number;
+    lastPos: number;
     v: number;
     t: number;
   } | null>(null);
   const hoverRef = React.useRef(false);
   const focusRef = React.useRef(false);
+  const inViewRef = React.useRef(true);
+  const autoTimerRef = React.useRef<number | null>(null);
+  const autoResetRef = React.useRef<(() => void) | null>(null);
 
   const [selected, setSelected] = React.useState(0);
 
@@ -128,34 +137,77 @@ export function CoverflowCarousel({
       // A card is teleported across the ring at exactly half a turn out, so it
       // has to be gone by then or the jump is visible.
       const edge = loop ? Math.min(1, Math.max(0, count / 2 - distance)) : 1;
-      card.style.opacity = String(Math.max(0, 1 - fade * distance) * edge);
-      card.style.zIndex = String(100 - Math.round(distance));
+      const opacity = String(Math.max(0, 1 - fade * distance) * edge);
+      const zIndex = String(100 - Math.round(distance));
+      if (card.style.opacity !== opacity) card.style.opacity = opacity;
+      if (card.style.zIndex !== zIndex) card.style.zIndex = zIndex;
     });
   }, [count, depth, fade, falloff, gap, loop, rotate]);
 
+  const cancelSettle = React.useCallback(() => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  }, []);
+
+  // Critically damped spring in closed form: buttery ease-out that is identical
+  // at 60/120/144Hz, never overshoots the target, and carries velocity across
+  // interrupted settles so rapid clicks feel like one continuous glide.
   const settle = React.useCallback(
     (target: number) => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      cancelSettle();
       targetRef.current = target;
       setSelected(indexAt(target));
 
-      const step = () => {
-        const remaining = target - posRef.current;
-        if (Math.abs(remaining) < 0.0004) {
+      if (
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      ) {
+        posRef.current = target;
+        velRef.current = 0;
+        paint();
+        return;
+      }
+
+      const omega = 12; // natural frequency (rad/s)
+      // Clamp initial velocity so the closed-form curve can never cross target.
+      const yInit = posRef.current - target;
+      if (yInit < 0) velRef.current = Math.min(velRef.current, -omega * yInit);
+      else if (yInit > 0) velRef.current = Math.max(velRef.current, -omega * yInit);
+      velRef.current = Math.max(-20, Math.min(20, velRef.current));
+
+      let lastTime: number | null = null;
+      const step = (now: number) => {
+        const dt =
+          lastTime === null
+            ? 1 / 60
+            : Math.min(Math.max((now - lastTime) / 1000, 0), 0.1);
+        lastTime = now;
+
+        const y0 = posRef.current - target;
+        const v0 = velRef.current;
+        const c2 = v0 + omega * y0;
+        const decay = Math.exp(-omega * dt);
+        posRef.current = target + (y0 + c2 * dt) * decay;
+        velRef.current = (v0 - omega * c2 * dt) * decay;
+
+        if (
+          Math.abs(target - posRef.current) < 0.0006 &&
+          Math.abs(velRef.current) < 0.005
+        ) {
           posRef.current = target;
+          velRef.current = 0;
           paint();
           rafRef.current = null;
           return;
         }
-        // ponytail: exponential ease-out, not a spring. Swap in a spring only
-        // if the settle needs overshoot.
-        posRef.current += remaining * 0.16;
         paint();
         rafRef.current = requestAnimationFrame(step);
       };
       rafRef.current = requestAnimationFrame(step);
     },
-    [indexAt, paint],
+    [cancelSettle, indexAt, paint],
   );
 
   const clamp = React.useCallback(
@@ -179,17 +231,42 @@ export function CoverflowCarousel({
     [clamp, settle],
   );
 
+  /** Manual navigation restarts the autoplay clock so auto-advance never
+      fires moments after a visitor's own click and double-skips a card. */
+  const manualGoTo = React.useCallback(
+    (index: number) => {
+      goTo(index);
+      autoResetRef.current?.();
+    },
+    [goTo],
+  );
+
+  const manualNudge = React.useCallback(
+    (by: number) => {
+      nudge(by);
+      autoResetRef.current?.();
+    },
+    [nudge],
+  );
+
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
+    cancelSettle();
+    velRef.current = 0;
+    if (dragPaintRafRef.current !== null) {
+      cancelAnimationFrame(dragPaintRafRef.current);
+      dragPaintRafRef.current = null;
     }
-    event.currentTarget.setPointerCapture(event.pointerId);
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // Synthetic or already-released pointer — dragging still works via move.
+    }
     targetRef.current = posRef.current;
     dragRef.current = {
       id: event.pointerId,
       x: event.clientX,
       pos: posRef.current,
+      lastPos: posRef.current,
       v: 0,
       t: performance.now(),
     };
@@ -203,24 +280,52 @@ export function CoverflowCarousel({
     if (!pitch) return;
 
     const now = performance.now();
-    const previous = posRef.current;
     posRef.current = clamp(drag.pos - (event.clientX - drag.x) / pitch);
-    // Cards per second, for the throw.
-    drag.v = ((posRef.current - previous) / Math.max(now - drag.t, 1)) * 1000;
-    drag.t = now;
+
+    // Smoothed velocity over >=10ms windows instead of raw per-event deltas,
+    // so 240Hz mouse polling or touch bursts don't create noisy flick spikes.
+    const sampleDt = now - drag.t;
+    if (sampleDt >= 10) {
+      const instV = ((posRef.current - drag.lastPos) / sampleDt) * 1000;
+      drag.v = drag.v * 0.5 + instV * 0.5;
+      drag.lastPos = posRef.current;
+      drag.t = now;
+    }
 
     const index = indexAt(posRef.current);
-    if (index !== selected) setSelected(index);
-    paint();
+    setSelected((prev) => (prev === index ? prev : index));
+
+    // Paint at most once per animation frame no matter how fast pointermove fires.
+    if (dragPaintRafRef.current === null) {
+      dragPaintRafRef.current = requestAnimationFrame(() => {
+        dragPaintRafRef.current = null;
+        if (dragRef.current) paint();
+      });
+    }
   };
 
   const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.id !== event.pointerId) return;
     dragRef.current = null;
-    // Let a flick carry, but never more than two cards.
-    const carried = Math.max(-2, Math.min(2, drag.v * 0.18));
-    settle(clamp(Math.round(posRef.current + carried)));
+    if (dragPaintRafRef.current !== null) {
+      cancelAnimationFrame(dragPaintRafRef.current);
+      dragPaintRafRef.current = null;
+    }
+    paint();
+
+    if (event.type === "pointercancel") {
+      velRef.current = 0;
+      settle(clamp(Math.round(posRef.current)));
+    } else {
+      // Holding still before lifting shouldn't throw; carry flick momentum
+      // straight into the spring's initial velocity for a seamless release.
+      const velocity = performance.now() - drag.t > 90 ? 0 : drag.v;
+      const carried = Math.max(-2, Math.min(2, velocity * 0.16));
+      velRef.current = Math.max(-14, Math.min(14, velocity));
+      settle(clamp(Math.round(posRef.current + carried)));
+    }
+    autoResetRef.current?.();
   };
 
   // Card width drives pitch, depth and perspective, so it is the only thing
@@ -245,24 +350,84 @@ export function CoverflowCarousel({
   React.useEffect(
     () => () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      if (dragPaintRafRef.current !== null) cancelAnimationFrame(dragPaintRafRef.current);
+      if (autoTimerRef.current !== null) window.clearTimeout(autoTimerRef.current);
     },
     [],
   );
 
   React.useEffect(() => {
     if (!autoScroll || count <= 1) return;
-    const id = window.setInterval(() => {
-      if (document.hidden) return;
-      if (hoverRef.current || focusRef.current || dragRef.current) return;
+
+    const clearTimer = () => {
+      if (autoTimerRef.current !== null) {
+        window.clearTimeout(autoTimerRef.current);
+        autoTimerRef.current = null;
+      }
+    };
+
+    const schedule = (delay = autoScrollInterval) => {
+      clearTimer();
+      autoTimerRef.current = window.setTimeout(tick, delay);
+    };
+
+    const tick = () => {
+      autoTimerRef.current = null;
+      if (document.hidden || !inViewRef.current) return; // resumed by visibility/observer
+      if (hoverRef.current || focusRef.current || dragRef.current) {
+        // Paused under cursor/finger: check again soon after they move away.
+        schedule(Math.min(autoScrollInterval, 900));
+        return;
+      }
       nudge(1);
-    }, autoScrollInterval);
-    return () => window.clearInterval(id);
+      schedule();
+    };
+
+    autoResetRef.current = () => {
+      if (inViewRef.current && !document.hidden) schedule();
+    };
+
+    schedule();
+
+    const observer =
+      typeof IntersectionObserver !== "undefined" && rootRef.current
+        ? new IntersectionObserver(
+            (entries) => {
+              const entry = entries[0];
+              if (!entry) return;
+              const wasInView = inViewRef.current;
+              inViewRef.current = entry.isIntersecting;
+              if (!entry.isIntersecting) {
+                clearTimer();
+              } else if (!wasInView) {
+                // Give a full interval to take in the slide after scrolling to it.
+                schedule();
+              }
+            },
+            { threshold: 0.2 },
+          )
+        : null;
+    if (observer && rootRef.current) observer.observe(rootRef.current);
+
+    const onVisibility = () => {
+      if (document.hidden) clearTimer();
+      else schedule();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      clearTimer();
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+      autoResetRef.current = null;
+    };
   }, [autoScroll, autoScrollInterval, count, nudge]);
 
   const active = slides[selected];
 
   return (
     <div
+      ref={rootRef}
       className={cn("w-full", className)}
       style={{ ["--cf-card" as string]: cardWidth }}
       role="region"
@@ -273,13 +438,18 @@ export function CoverflowCarousel({
       }}
       onMouseLeave={() => {
         hoverRef.current = false;
+        // Restart clock so auto-advance never fires right as cursor leaves.
+        autoResetRef.current?.();
       }}
       onFocusCapture={() => {
         focusRef.current = true;
       }}
       onBlurCapture={(event) => {
         const next = event.relatedTarget as Node | null;
-        if (!event.currentTarget.contains(next)) focusRef.current = false;
+        if (!event.currentTarget.contains(next)) {
+          focusRef.current = false;
+          autoResetRef.current?.();
+        }
       }}
     >
       <div className="relative">
@@ -293,10 +463,10 @@ export function CoverflowCarousel({
           onKeyDown={(event) => {
             if (event.key === "ArrowLeft") {
               event.preventDefault();
-              nudge(-1);
+              manualNudge(-1);
             } else if (event.key === "ArrowRight") {
               event.preventDefault();
-              nudge(1);
+              manualNudge(1);
             }
           }}
           // Vertical padding keeps the drop shadows clear of the overflow clip.
@@ -314,33 +484,39 @@ export function CoverflowCarousel({
               transformStyle: "preserve-3d",
             }}
           >
-            {slides.map((slide, index) => (
-              <div
-                key={index}
-                ref={(node) => {
-                  cardRefs.current[index] = node;
-                }}
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`${index + 1} of ${count}`}
-                className={cn(
-                  "absolute left-1/2 top-0 aspect-square overflow-hidden rounded-2xl bg-[#e8e4dd] shadow-xl will-change-transform",
-                  cardClassName,
-                )}
-                style={{ width: "var(--cf-card)" }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={slide.src}
-                  alt={slide.alt}
-                  draggable={false}
-                  loading={Math.abs(index - selected) <= 2 ? "eager" : "lazy"}
-                  decoding="async"
-                  fetchPriority={index === selected ? "high" : "auto"}
-                  className="h-full w-full select-none object-cover"
-                />
-              </div>
-            ))}
+            {slides.map((slide, index) => {
+              // Ring distance (not raw index distance) so the neighbours of slide
+              // 0 are also slide 8 and 7 when looping — they preload before wrap.
+              const rawDist = Math.abs(index - selected);
+              const ringDist = loop ? Math.min(rawDist, count - rawDist) : rawDist;
+              return (
+                <div
+                  key={index}
+                  ref={(node) => {
+                    cardRefs.current[index] = node;
+                  }}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${index + 1} of ${count}`}
+                  className={cn(
+                    "absolute left-1/2 top-0 aspect-square overflow-hidden rounded-2xl bg-[#e8e4dd] shadow-xl will-change-transform",
+                    cardClassName,
+                  )}
+                  style={{ width: "var(--cf-card)" }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={slide.src}
+                    alt={slide.alt}
+                    draggable={false}
+                    loading={ringDist <= 3 ? "eager" : "lazy"}
+                    decoding="async"
+                    fetchPriority={index === selected ? "high" : "auto"}
+                    className="h-full w-full select-none object-cover"
+                  />
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -349,7 +525,7 @@ export function CoverflowCarousel({
             <button
               type="button"
               aria-label="Previous slide"
-              onClick={() => nudge(-1)}
+              onClick={() => manualNudge(-1)}
               className="absolute left-3 top-1/2 z-[200] -translate-y-1/2 rounded-full bg-white/80 p-2 text-[#1c1c1a] border border-[rgba(28,28,26,0.12)] backdrop-blur transition hover:bg-white"
             >
               <ChevronLeft className="size-5" />
@@ -357,7 +533,7 @@ export function CoverflowCarousel({
             <button
               type="button"
               aria-label="Next slide"
-              onClick={() => nudge(1)}
+              onClick={() => manualNudge(1)}
               className="absolute right-3 top-1/2 z-[200] -translate-y-1/2 rounded-full bg-white/80 p-2 text-[#1c1c1a] border border-[rgba(28,28,26,0.12)] backdrop-blur transition hover:bg-white"
             >
               <ChevronRight className="size-5" />
@@ -400,7 +576,7 @@ export function CoverflowCarousel({
               type="button"
               aria-label={`Go to slide ${index + 1}`}
               aria-current={index === selected}
-              onClick={() => goTo(index)}
+              onClick={() => manualGoTo(index)}
               className={cn(
                 "size-2 rounded-full bg-[#1c1c1a] transition-opacity",
                 index === selected ? "opacity-100" : "opacity-30",
