@@ -25,8 +25,10 @@ export const experiences = [
     highlights: [
       'Administered Rocky Linux & Ubuntu production servers, configuring Nginx reverse proxies, firewalld rules, and systemd services.',
       'Executed end-to-end migration from containerized ownCloud to Nextcloud using rootless Podman, OCC CLI tools, and automated volume backups.',
-      'Diagnosed and resolved MySQL/MariaDB and PostgreSQL database bottlenecks, schema issues, and backup recovery workflows.',
-      'Authored internal technical SOPs, RCA reports, and hardware/network device inventory logs for PrismERP infrastructure operations.',
+      'Diagnosed and resolved MySQL/MariaDB and PostgreSQL database bottlenecks, schema issues, and pg_dump backup/recovery workflows.',
+      'Built and monitored CI/CD pipelines with Jenkins (Portfolio-CICD jobs), tracking build history and executor status.',
+      'Performed web application security crawl and vulnerability audit scans using Burp Suite Professional.',
+      'Provided PrismERP support and hardware diagnostics, authoring internal technical SOPs, RCA reports, and inventory logs.',
     ],
 
     // 3. Verifiable Proof Artifacts (Sanitized / Public Links)
