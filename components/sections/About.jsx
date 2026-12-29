@@ -28,7 +28,7 @@ export default function About() {
     <section className="section section-alt about-section" id="about">
       <div className="container">
         <div className="section-heading about-heading">
-          <div>
+          <div className="about-heading-left">
             <p className="section-kicker about-kicker">02 // ABOUT ME</p>
             <h2 className="section-title about-title">
               Bridging the space between application code &amp; <em>production systems.</em>
