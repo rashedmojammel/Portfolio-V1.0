@@ -1,4 +1,5 @@
 export const certificates = [
+  
   {
     year: '2026',
     icon: 'fas fa-globe',
@@ -27,4 +28,14 @@ export const certificates = [
   link: 'https://www.credly.com/badges/526d4d99-ecd2-4278-84dd-6a9b7da5bb6c/linked_in?t=toy03y',
   delay: 400,
 },
+{
+  year: '2026',
+  icon: 'fab fa-aws',
+  title: 'AWS Savings Plans',
+  desc: 'Completed AWS training on Savings Plans, learning commitment-based pricing, 1-year and 3-year usage commitments, and cost optimization strategies for AWS compute services.',
+  image: 'https://i.ibb.co.com/KcYz9pzr/8a0bb9d1-f373-440c-93bd-02512ecb8d48-page-0001.jpg',
+  issuer: 'Amazon Web Services (AWS)',
+  delay: 560,
+},
+
 ];
