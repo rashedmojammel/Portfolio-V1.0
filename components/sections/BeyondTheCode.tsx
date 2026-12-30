@@ -1,13 +1,11 @@
 'use client';
 
-import Image from 'next/image';
 import { CoverflowCarousel } from '@/components/ui/coverflow-carousel';
 import Reveal from '@/components/ui/Reveal';
 import { Camera, Compass, MapPinned } from 'lucide-react';
 import {
   beyondContent,
   beyondPoints,
-  travelPlaces,
   travelSlides,
 } from '@/data/beyondTheCode';
 
@@ -91,24 +89,6 @@ export default function BeyondTheCode() {
 
               <div className="beyond-gallery-bottom">
                 <p className="beyond-gallery-note">{beyondContent.galleryNote}</p>
-                <div className="beyond-place-strip">
-                  {travelPlaces.map(
-                    (place: { name: string; image: string; note: string }) => (
-                      <div className="beyond-place-chip" key={place.name}>
-                        <span className="beyond-place-thumb">
-                          <Image
-                            src={place.image}
-                            alt={`${place.name} travel photo`}
-                            width={44}
-                            height={44}
-                            sizes="44px"
-                          />
-                        </span>
-                        <span className="beyond-place-name">{place.name}</span>
-                      </div>
-                    ),
-                  )}
-                </div>
               </div>
             </div>
           </Reveal>

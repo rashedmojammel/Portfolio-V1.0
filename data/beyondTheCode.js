@@ -29,29 +29,6 @@ export const beyondPoints = [
   },
 ];
 
-export const travelPlaces = [
-  {
-    name: 'Bandarban',
-    image: '/img/beyondthecode/Bandarban2.jpeg',
-    note: 'Hills & clouds',
-  },
-  {
-    name: "Cox's Bazar",
-    image: '/img/beyondthecode/Cox2.jpeg',
-    note: 'Sea & horizon',
-  },
-  {
-    name: 'Sunamganj',
-    image: '/img/beyondthecode/Sunamganj.jpeg',
-    note: 'Water & sky',
-  },
-  {
-    name: 'Akilpur',
-    image: '/img/beyondthecode/Akilpur.jpeg',
-    note: 'Quiet moments',
-  },
-];
-
 export const travelSlides = [
   {
     src: '/img/beyondthecode/Bandarban.jpeg',
