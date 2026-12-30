@@ -1,5 +1,5 @@
 export const beyondContent = {
-  kicker: 'Beyond the code',
+  kicker: '08 // BEYOND THE CODE',
   title: 'Travel, stories, and',
   titleEm: 'captured moments.',
   description:
