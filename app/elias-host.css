@@ -312,3 +312,467 @@
 .portfolio-elias.bg-ea-page {
   background-color: transparent !important;
 }
+
+/* ==========================================================
+   Mobile Hero — Gemini reference composition (<=768px ONLY)
+   Appended last so every .portfolio-elias rule overrides the
+   older tablet/narrow overrides above. Desktop (>768px) untouched.
+   ========================================================== */
+@media (max-width: 768px) {
+  .portfolio-elias .ea-hero {
+    --color-ea-page: #f6f4f0;
+    --color-ea-accent: #ff4a2b;
+    --color-ea-ink: #161616;
+    --color-ea-muted: #646360;
+    --color-ea-paper: #f3eae1;
+    --font-ea-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-ea-sans: 'DM Sans', 'Figtree', ui-sans-serif, system-ui, sans-serif;
+    --font-ea-mono: 'IBM Plex Mono', ui-monospace, 'Courier New', monospace;
+    --ea-gutter: 0px;
+    min-height: 100dvh;
+    height: auto;
+    overflow-x: clip;
+    overflow-y: visible;
+    scroll-margin-top: 0;
+    background-color: transparent !important;
+  }
+  .site-header + main .portfolio-elias .ea-hero {
+    padding-top: calc(var(--mobile-header-h, 60px) + 24px);
+    padding-bottom: 0;
+  }
+
+  .portfolio-elias .ea-stage,
+  .portfolio-elias .ea-wrap.ea-stage {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0 clamp(20px, 6.1vw, 44px) calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .portfolio-elias .ea-canvas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'roles'
+      'figure'
+      'headline'
+      'rule'
+      'description'
+      'socials'
+      'book'
+      'pad';
+    column-gap: 0;
+    row-gap: 0;
+    align-items: start;
+    overflow: visible;
+  }
+
+  .portfolio-elias .ea-intro { display: contents; }
+  .portfolio-elias .ea-layer { display: contents; }
+  .portfolio-elias .ea-mobile-status { display: none; }
+  .portfolio-elias .ea-intro-actions { display: none; }
+
+  /* Eyebrow roles (above figure, coral slashes) */
+  .portfolio-elias .ea-intro-roles {
+    grid-area: roles;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.5em;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-ea-sans);
+    font-size: clamp(9.2px, 2.5vw, 11px);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    color: #171412;
+    text-transform: uppercase;
+  }
+  .portfolio-elias .ea-intro-roles > span { white-space: nowrap; }
+  .portfolio-elias .ea-intro-roles .text-ea-accent { color: #ff4a2b; }
+
+  /* Figure: RASHEDUL (coral, behind portrait) + portrait + ALAM (ink, over lower fade) */
+  .portfolio-elias .ea-figure {
+    grid-area: figure;
+    position: relative;
+    container-type: inline-size;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 0.66;
+    min-height: 0;
+    margin: 14px 0 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .portfolio-elias .ea-figure::after { display: none; }
+
+  .portfolio-elias .ea-name {
+    position: static;
+    display: block;
+    margin: 0;
+    padding: 0;
+    line-height: 0.8;
+  }
+  .portfolio-elias .ea-name-first,
+  .portfolio-elias .ea-name-last {
+    position: absolute;
+    display: block;
+    width: max-content;
+    max-width: none;
+    white-space: nowrap;
+    font-family: var(--font-ea-display);
+    font-size: 18.6cqw;
+    font-weight: 900;
+    line-height: 0.8;
+    margin: 0 auto;
+    padding: 0;
+    left: 0;
+    right: 0;
+    text-shadow: none;
+  }
+  .portfolio-elias .ea-name-first {
+    top: 4.2cqw;
+    z-index: 1;
+    color: #ff4a2b;
+    letter-spacing: -0.012em;
+    text-shadow: none;
+  }
+  .portfolio-elias .ea-name-last {
+    top: 50.4cqw;
+    z-index: 3;
+    color: #161616;
+    letter-spacing: -0.032em;
+    margin-top: 0;
+    text-shadow: none;
+  }
+
+  .portfolio-elias .ea-layer-base .ea-portrait,
+  .portfolio-elias .ea-portrait {
+    position: absolute;
+    top: -22.6cqw;
+    left: -1.2cqw;
+    right: auto;
+    width: 105.7cqw;
+    height: auto;
+    max-width: none;
+    margin: 0;
+    object-fit: contain;
+    z-index: 2;
+    border-radius: 0;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 87%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 87%);
+    filter: saturate(0.96) contrast(1.01);
+  }
+
+  /* Headline: one flowing sentence, clean 2-line break */
+  .portfolio-elias .ea-intro-headline {
+    grid-area: headline;
+    margin: 14px 0 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    font-family: var(--font-ea-sans);
+    font-size: clamp(24px, 6.5vw, 28px);
+    font-weight: 500;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: #171412;
+  }
+  .portfolio-elias .ea-intro-headline > span { display: inline; }
+  .portfolio-elias .ea-intro-headline > span + span::before { content: ' '; }
+
+  .portfolio-elias .ea-intro-rule {
+    grid-area: rule;
+    display: block;
+    width: 32px;
+    height: 2px;
+    margin: 12px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 2px;
+    background-color: #ff4a2b;
+    background-image: none;
+    opacity: 1;
+  }
+
+  .portfolio-elias .ea-intro-description {
+    grid-area: description;
+    margin: 12px 0 0;
+    padding: 0;
+    max-width: 100%;
+    font-family: var(--font-ea-sans);
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.6;
+    color: #646360;
+  }
+
+  /* Social links: white circles, dark icons, 44x44 targets */
+  .portfolio-elias .ea-socials {
+    grid-area: socials;
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    margin: 18px 0 0;
+    padding: 0;
+  }
+  .portfolio-elias .ea-socials .ea-social-icon-btn {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.86);
+    border: 1px solid rgba(28, 28, 26, 0.12);
+    color: #1c1c1a;
+    box-shadow: 0 2px 8px rgba(28, 28, 26, 0.04);
+  }
+  .portfolio-elias .ea-socials .ea-social-icon-btn > span {
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .portfolio-elias .ea-socials .ea-social-icon-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Field note book card: warm cream landscape frame + caption row */
+  .portfolio-elias .ea-book {
+    grid-area: book;
+    width: 100%;
+    min-width: 0;
+    margin: 24px 0 0;
+    padding: 0;
+    align-self: start;
+  }
+  .portfolio-elias .ea-book-frame {
+    width: 100%;
+    height: clamp(148px, 42vw, 186px);
+    min-height: 0;
+    aspect-ratio: auto;
+    margin: 0;
+    padding: 0;
+    border-radius: 18px;
+    background-color: #f3eae1;
+    border: 1px solid rgba(28, 28, 26, 0.04);
+    box-shadow: none;
+  }
+  .portfolio-elias .ea-book-3d { height: 82cqh; }
+  .portfolio-elias .ea-book-caption {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 12px 0 0;
+    padding: 0;
+  }
+  .portfolio-elias .ea-book-label {
+    margin: 0;
+    font-family: var(--font-ea-sans);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #171412;
+    white-space: nowrap;
+  }
+  .portfolio-elias .ea-book-topics {
+    margin: 0;
+    font-family: var(--font-ea-sans);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.3;
+    color: #646360;
+    white-space: nowrap;
+  }
+  .portfolio-elias .ea-book-topics .text-ea-accent { color: #ff4a2b; }
+  .portfolio-elias .ea-book-arrow {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 0 0 auto;
+    flex-shrink: 0;
+  }
+  .portfolio-elias .ea-book-arrow .ea-cta-mark {
+    --ea-cta-mark: 34px;
+    width: 34px;
+    height: 34px;
+  }
+
+  /* A note to tomorrow postcard: steady height, typewriter + note switcher */
+  .portfolio-elias .ea-pad {
+    grid-area: pad;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    margin: 22px 0 0;
+    padding: 0;
+    align-self: start;
+    clip-path: none !important;
+  }
+  .portfolio-elias .ea-pad-inner {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 274px;
+    margin: 0;
+    padding: 0;
+  }
+  .portfolio-elias .ea-letter-sheet {
+    position: relative;
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    height: auto;
+    min-height: 274px;
+    margin: 0;
+    padding: 20px 20px 16px;
+    border-radius: 18px;
+    background: #faf9f5;
+    box-shadow: 0 14px 32px -18px rgba(23, 20, 18, 0.22), 0 0 0 1px rgba(28, 28, 26, 0.05);
+  }
+  .portfolio-elias .ea-letter-envelope-view { min-height: 274px; height: auto; border-radius: 18px; }
+  .portfolio-elias .ea-letter-eyebrow {
+    margin: 0;
+    padding: 0 76px 0 0;
+    font-family: var(--font-ea-sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.18em;
+    color: #6f6b65;
+    text-transform: uppercase;
+  }
+  .portfolio-elias .ea-pad .ea-letter-stamp,
+  .portfolio-elias .ea-pad .ea-letter-stamp.is-ready {
+    top: 13px;
+    right: 15px;
+    width: 62px;
+    height: 62px;
+    padding: 0 0 0 0.1em;
+    border: 1.5px solid rgba(255, 74, 43, 0.6);
+    color: #e2442a;
+    background: transparent;
+    font-size: 8px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.08em;
+    opacity: 0.95;
+    transform: rotate(10deg);
+  }
+  .portfolio-elias .ea-letter-greeting {
+    display: block;
+    margin: 14px 0 0;
+    padding: 0;
+    font-family: var(--font-ea-mono);
+    font-size: 16px;
+    line-height: 1.4;
+    color: #171412;
+  }
+  .portfolio-elias .ea-letter-field {
+    flex: none;
+    width: 100%;
+    min-height: 112px;
+    height: auto;
+    margin: 8px 0 0;
+    padding: 0;
+    border: 0;
+    font-family: var(--font-ea-mono);
+    font-size: 14px;
+    line-height: 1.6;
+    color: #1c1c1a;
+  }
+  .portfolio-elias .ea-letter-caret {
+    background: #ff4a2b;
+    width: 0.5em;
+    height: 1.05em;
+  }
+  .portfolio-elias .ea-letter-row {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: auto 0 0;
+    padding-top: 14px;
+  }
+  .portfolio-elias .ea-letter-meta,
+  .portfolio-elias .ea-letter-row .ea-letter-meta {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-ea-mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0.12em;
+    color: #6f6b65;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .portfolio-elias .ea-letter-switcher {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+  }
+  .portfolio-elias .ea-letter-count {
+    min-width: 44px;
+    font-family: var(--font-ea-mono);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    color: #4d4a45;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .portfolio-elias .ea-letter-nav {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    border: 1px solid rgba(28, 28, 26, 0.14);
+    background: rgba(255, 255, 255, 0.9);
+    color: #171412;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+  .portfolio-elias .ea-letter-nav svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+  }
+  .portfolio-elias .ea-letter-nav:active {
+    transform: scale(0.94);
+    background: #f3eae1;
+  }
+  .portfolio-elias .ea-letter-nav:focus-visible {
+    outline: 2px solid rgba(31, 92, 74, 0.4);
+    outline-offset: 2px;
+  }
+}

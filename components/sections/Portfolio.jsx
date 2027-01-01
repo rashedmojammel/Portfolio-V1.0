@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import {
   FaServer,
@@ -18,6 +18,7 @@ import { FaArrowUpRightFromSquare } from 'react-icons/fa6';
 import Reveal from '@/components/ui/Reveal';
 import TechChip from '@/components/ui/TechChip';
 import ProjectModal from '@/components/modals/ProjectModal';
+import { prefetchImage } from '@/lib/modalMotion';
 import DevOpsDiagram, { DIAGRAM_BY_ID } from '@/components/projects/DevOpsDiagram';
 import { projects, getProjectLinks } from '../../data/projects';
 
@@ -429,6 +430,28 @@ export default function Portfolio() {
             : [],
     };
   }, [active, expanded]);
+
+  // Warm modal-size screenshots during browser idle time so opening any card's
+  // modal paints its screenshot immediately with no pop-in.
+  useEffect(() => {
+    const visible = [
+      groups.spotlight,
+      ...groups.systemOthers,
+      ...groups.fullstack,
+      ...groups.hardware,
+    ].filter(Boolean);
+    const sources = [...new Set(visible.map((p) => p.screenshot).filter(Boolean))];
+    if (!sources.length) return undefined;
+
+    const sizes = '(max-width: 1024px) 92vw, 980px';
+    const run = () => sources.forEach((src) => prefetchImage(src, sizes));
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(run, { timeout: 1500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(run, 350);
+    return () => window.clearTimeout(id);
+  }, [groups]);
 
   const handleFilter = (key) => {
     setActive(key);

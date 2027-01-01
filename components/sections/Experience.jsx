@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   FaBug,
   FaCalendarAlt,
@@ -32,7 +33,12 @@ import {
 } from 'react-icons/si';
 import Icon from '@/components/ui/Icon';
 import Reveal from '@/components/ui/Reveal';
-import { useLenis } from '@/components/layout/SmoothScroll';
+import {
+  getLightboxSlideVariants,
+  getModalVariants,
+  prefetchImage,
+  useModalDialogLifecycle,
+} from '@/lib/modalMotion';
 import { BRAND_COLORS } from '../../data/skillsData';
 import { INTERNSHIP_VLOG_URL } from '../../data/siteConfig';
 
@@ -220,6 +226,7 @@ const STACK = [
 
 const THUMB_SIZES =
   '(max-width: 760px) calc(100vw - 110px), (max-width: 1100px) 240px, 206px';
+const LIGHTBOX_SIZES = '(max-width: 900px) 94vw, 900px';
 
 function StepVisual({ step, inLightbox = false }) {
   return (
@@ -238,7 +245,7 @@ function StepVisual({ step, inLightbox = false }) {
         src={step.src}
         alt={step.alt || step.title}
         fill
-        sizes={inLightbox ? '(max-width: 900px) 94vw, 900px' : THUMB_SIZES}
+        sizes={inLightbox ? LIGHTBOX_SIZES : THUMB_SIZES}
         className="experience-media-img"
       />
 
@@ -256,65 +263,104 @@ function StepVisual({ step, inLightbox = false }) {
   );
 }
 
-function ExperienceLightbox({ steps, index, onClose, onNavigate }) {
-  const lenis = useLenis();
-  const isOpen = index !== null;
-  const active = isOpen ? steps[index] : null;
+// Mounted inside AnimatePresence so it stays alive through the exit transition —
+// scroll lock, arrow keys and focus restore are released only when fully closed.
+function ExperienceLightboxDialog({ steps, index, direction, onClose, onNavigate, variants, slideVariants, reducedMotion }) {
+  const boxRef = useRef(null);
+  const closeRef = useRef(null);
+  const onNavigateRef = useRef(onNavigate);
+  onNavigateRef.current = onNavigate;
+
+  useModalDialogLifecycle({ onClose, boxRef, initialFocusRef: closeRef });
 
   useEffect(() => {
-    if (!isOpen) return undefined;
-
-    const previousOverflow = document.body.style.overflow;
-    const previousScrollY = window.scrollY;
-    document.body.style.overflow = 'hidden';
-    lenis?.stop();
-
     const onKey = (e) => {
-      if (e.key === 'Escape') onClose();
-      else if (e.key === 'ArrowRight') onNavigate(1);
-      else if (e.key === 'ArrowLeft') onNavigate(-1);
+      if (e.key === 'ArrowRight') { e.preventDefault(); onNavigateRef.current(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); onNavigateRef.current(-1); }
     };
     document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      lenis?.start();
-      if (lenis) lenis.scrollTo(previousScrollY, { immediate: true, force: true });
-      else window.scrollTo({ top: previousScrollY, behavior: 'instant' });
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [isOpen, onClose, onNavigate, lenis]);
+  // Warm the neighboring full-size images so prev/next navigation never flashes.
+  useEffect(() => {
+    const prev = steps[(index - 1 + steps.length) % steps.length];
+    const next = steps[(index + 1) % steps.length];
+    prefetchImage(prev?.src, LIGHTBOX_SIZES);
+    prefetchImage(next?.src, LIGHTBOX_SIZES);
+  }, [index, steps]);
 
-  if (!active) return null;
+  const active = steps[index];
 
   return (
-    <div
-      className="modal open experience-lightbox"
+    <motion.div
+      className="modal modal-layered experience-lightbox open"
       role="dialog"
       aria-modal="true"
       aria-label={`${active.title} preview`}
       data-lenis-prevent
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      initial="hidden"
+      animate="visible"
+      exit="hidden"
+      variants={variants.overlay}
     >
-      <div className="experience-lightbox-box" data-lenis-prevent>
-        <button type="button" className="experience-lightbox-close" onClick={onClose} aria-label="Close preview">
+      <motion.div
+        className="modal-backdrop"
+        aria-hidden="true"
+        initial="hidden"
+        animate="visible"
+        exit="hidden"
+        variants={variants.backdrop}
+        onClick={onClose}
+      />
+      <motion.div
+        ref={boxRef}
+        tabIndex={-1}
+        className="experience-lightbox-box"
+        data-lenis-prevent
+        initial="hidden"
+        animate="visible"
+        exit="hidden"
+        variants={variants.box}
+      >
+        <button ref={closeRef} type="button" className="experience-lightbox-close" onClick={onClose} aria-label="Close preview">
           <Icon name="fas fa-times" />
         </button>
 
         <div className="experience-lightbox-stage">
-          <StepVisual step={active} inLightbox />
+          <AnimatePresence initial={false} custom={direction}>
+            <motion.div
+              key={active.src}
+              className="experience-lightbox-slide"
+              custom={direction}
+              variants={slideVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+            >
+              <StepVisual step={active} inLightbox />
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         <div className="experience-lightbox-footer">
           <div className="experience-lightbox-info">
-            <p className="experience-lightbox-stage-label">{active.stage}</p>
-            <h3>{active.title}</h3>
-            <p className="experience-lightbox-desc">{active.description}</p>
-            <div className="experience-step-tags experience-lightbox-tags">
-              {active.tags.map((tag) => (
-                <TechTag key={tag} label={tag} />
-              ))}
-            </div>
+            <motion.div
+              key={active.src}
+              initial={{ opacity: 0, y: reducedMotion ? 0 : 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <p className="experience-lightbox-stage-label">{active.stage}</p>
+              <h3>{active.title}</h3>
+              <p className="experience-lightbox-desc">{active.description}</p>
+              <div className="experience-step-tags experience-lightbox-tags">
+                {active.tags.map((tag) => (
+                  <TechTag key={tag} label={tag} />
+                ))}
+              </div>
+            </motion.div>
           </div>
           <div className="experience-lightbox-controls">
             <span className="experience-lightbox-count">
@@ -328,19 +374,45 @@ function ExperienceLightbox({ steps, index, onClose, onNavigate }) {
             </button>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+function ExperienceLightbox({ steps, index, direction, onClose, onNavigate }) {
+  const reducedMotion = useReducedMotion();
+  const variants = getModalVariants(reducedMotion);
+  const slideVariants = getLightboxSlideVariants(reducedMotion);
+
+  return (
+    <AnimatePresence initial={false}>
+      {index !== null && steps[index] && (
+        <ExperienceLightboxDialog
+          key="experience-lightbox-dialog"
+          steps={steps}
+          index={index}
+          direction={direction}
+          onClose={onClose}
+          onNavigate={onNavigate}
+          variants={variants}
+          slideVariants={slideVariants}
+          reducedMotion={reducedMotion}
+        />
+      )}
+    </AnimatePresence>
   );
 }
 
 export default function Experience() {
   const [lightboxIndex, setLightboxIndex] = useState(null);
+  const [lightboxDir, setLightboxDir] = useState(1);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => { setMounted(true); }, []);
 
   const closeLightbox = useCallback(() => setLightboxIndex(null), []);
   const navigateLightbox = useCallback((dir) => {
+    setLightboxDir(dir >= 0 ? 1 : -1);
     setLightboxIndex((prev) => (prev === null ? null : (prev + dir + JOURNEY_STEPS.length) % JOURNEY_STEPS.length));
   }, []);
 
@@ -394,7 +466,9 @@ export default function Experience() {
                   <button
                     type="button"
                     className="experience-step-media has-photo"
-                    onClick={() => setLightboxIndex(index)}
+                    onClick={() => { setLightboxDir(1); setLightboxIndex(index); }}
+                    onMouseEnter={() => prefetchImage(step.src, LIGHTBOX_SIZES)}
+                    onFocus={() => prefetchImage(step.src, LIGHTBOX_SIZES)}
                     aria-label={`Enlarge photo: ${step.title}`}
                   >
                     <StepVisual step={step} />
@@ -491,6 +565,7 @@ export default function Experience() {
           <ExperienceLightbox
             steps={JOURNEY_STEPS}
             index={lightboxIndex}
+            direction={lightboxDir}
             onClose={closeLightbox}
             onNavigate={navigateLightbox}
           />,

@@ -3,6 +3,7 @@
 import Icon from '@/components/ui/Icon';
 import { useEffect, useRef, useState } from 'react';
 import { RESPONSES, FALLBACK_RESPONSES, SUGGESTED_QUESTIONS } from '@/data/aiResponses';
+import { useModalScrollLock } from '@/lib/modalMotion';
 
 function getResponse(text, fallbackIndexRef) {
   const lower = text.toLowerCase();
@@ -75,6 +76,8 @@ export default function AIAssistant() {
 
   const composerRef = useRef(null);
   const threadRef = useRef(null);
+  const drawerRef = useRef(null);
+  const launcherRef = useRef(null);
   const fallbackIndexRef = useRef(0);
   const abortRef = useRef(null);
   const localTimeoutRef = useRef(null);
@@ -92,9 +95,29 @@ export default function AIAssistant() {
     };
   }, []);
 
+  // Lock background page scroll while drawer is open; restore on close.
+  useModalScrollLock(open);
+
+  // Keep closed/exiting drawer out of the tab order without hiding it mid-slide.
   useEffect(() => {
-    if (!open) return;
-    focusTimeoutRef.current = setTimeout(() => composerRef.current?.focus(), 260);
+    if (drawerRef.current) drawerRef.current.inert = !open;
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) {
+      // Move focus back to launcher so aria-hidden never traps focus inside.
+      if (drawerRef.current?.contains(document.activeElement)) {
+        launcherRef.current?.focus({ preventScroll: true });
+      }
+      return undefined;
+    }
+    // Only auto-open the keyboard on precise pointers (desktop), after the
+    // first part of the slide so keyboard viewport resize never jolts it.
+    if (window.matchMedia('(pointer: fine)').matches) {
+      focusTimeoutRef.current = setTimeout(() => {
+        composerRef.current?.focus({ preventScroll: true });
+      }, 180);
+    }
     return () => clearTimeout(focusTimeoutRef.current);
   }, [open]);
 
@@ -251,6 +274,7 @@ export default function AIAssistant() {
   return (
     <>
       <button
+        ref={launcherRef}
         className={`as-launcher ${open ? 'is-open' : ''}`}
         id="as-launcher"
         aria-label={open ? 'Close AI assistant' : 'Open AI assistant'}
@@ -266,17 +290,16 @@ export default function AIAssistant() {
         className={`as-scrim ${open ? 'is-open' : ''}`}
         aria-hidden="true"
         onClick={close}
-        style={{ visibility: open ? 'visible' : 'hidden' }}
       />
 
       <aside
+        ref={drawerRef}
         className={`as-drawer ${open ? 'is-open' : ''}`}
         id="as-drawer"
         role="dialog"
         aria-modal="true"
         aria-label="Rashed's AI assistant"
         aria-hidden={!open}
-        style={{ visibility: open ? 'visible' : 'hidden' }}
       >
         <header className="as-header">
           <div className="as-identity">

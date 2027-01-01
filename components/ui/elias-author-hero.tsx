@@ -1198,11 +1198,13 @@ const TomorrowLetter = () => {
 
   // Refs
   const waitedRef = useRef({ step: '', ms: 0 })
+  const manualHoldUntilRef = useRef(0)
 
   // Hooks
   const reduceMotion = useReduce()
   const started = useIntroStarted()
   const onScreen = useHeroOnScreen()
+  const mobileLayout = useMediaQuery('(max-width: 768px)')
 
   // Vars
   const timing = MOTION.letter
@@ -1220,8 +1222,31 @@ const TomorrowLetter = () => {
 
     let delay: number
     let step: () => void
+    let manualRemain = 0
 
-    if (stage === 'typing' && typed < message.length) {
+    if (mobileLayout) {
+      // Mobile postcard stays on the sheet (no envelope view that jumps card height):
+      // type the note, rest so it can be read, then flow into the next note.
+      if (stage !== 'typing') {
+        setStage('typing')
+        setTyped(0)
+        return
+      }
+
+      if (typed < message.length) {
+        const previous = message[typed - 1] ?? ''
+
+        delay = (timing.perCharacter + (/[,.]/.test(previous) ? timing.pauseAfterPunctuation * 0.5 : 0)) * 0.72
+        step = () => setTyped(count => count + 1)
+      } else {
+        delay = 9
+        manualRemain = Math.max(0, (manualHoldUntilRef.current - performance.now()) / 1000)
+        step = () => {
+          setIndex(current => (current + 1) % LETTER.messages.length)
+          setTyped(0)
+        }
+      }
+    } else if (stage === 'typing' && typed < message.length) {
       const previous = message[typed - 1] ?? ''
 
       delay = timing.perCharacter + (/[,.]/.test(previous) ? timing.pauseAfterPunctuation : 0)
@@ -1244,14 +1269,24 @@ const TomorrowLetter = () => {
 
     const key = `${index}:${stage}:${typed}`
     const waited = waitedRef.current.step === key ? waitedRef.current.ms : 0
+    const effectiveDelay = Math.max(delay, manualRemain)
     const begun = performance.now() - waited
-    const timer = window.setTimeout(step, Math.max(0, delay * 1000 - waited))
+    const timer = window.setTimeout(step, Math.max(0, effectiveDelay * 1000 - waited))
 
     return () => {
       waitedRef.current = { step: key, ms: performance.now() - begun }
       window.clearTimeout(timer)
     }
-  }, [started, reduceMotion, onScreen, index, stage, typed, message, timing])
+  }, [started, reduceMotion, onScreen, mobileLayout, index, stage, typed, message, timing, LETTER.messages.length])
+
+  // Manual note switcher (mobile postcard controls)
+  const goNote = (dir: number) => {
+    manualHoldUntilRef.current = performance.now() + 30000
+    waitedRef.current = { step: '', ms: 0 }
+    setStage('typing')
+    setIndex(current => (current + dir + LETTER.messages.length) % LETTER.messages.length)
+    setTyped(0)
+  }
 
   return (
     <m.section
@@ -1262,18 +1297,18 @@ const TomorrowLetter = () => {
       transition={reveal(reduceMotion, MOTION.delays.pad, 1.15)}
     >
       {/* Screen readers get the letter once, as text, instead of every typed character */}
-      <p className='sr-only'>{`${LETTER.greeting} ${LETTER.messages[0]}`}</p>
+      <p className='sr-only' aria-hidden={mobileLayout ? true : undefined}>{`${LETTER.greeting} ${LETTER.messages[0]}`}</p>
 
-      <div aria-hidden className='ea-pad-inner'>
+      <div aria-hidden={mobileLayout ? undefined : true} className='ea-pad-inner'>
         <AnimatePresence mode='wait' initial={false}>
           {stage !== 'sealing' ? (
             <m.div
               key={`sheet-${index}`}
               className='ea-letter-sheet'
-              initial={{ opacity: 0, transform: 'translateY(28px) rotate(-1.4deg)' }}
-              animate={{ opacity: 1, transform: 'translateY(0px) rotate(-1.4deg)' }}
-              exit={{ opacity: 0, transform: 'translateY(40px) scale(0.94) rotate(-1.4deg)' }}
-              transition={swap}
+              initial={mobileLayout ? { opacity: 0, transform: 'translateY(12px) rotate(0deg)' } : { opacity: 0, transform: 'translateY(28px) rotate(-1.4deg)' }}
+              animate={mobileLayout ? { opacity: 1, transform: 'translateY(0px) rotate(0deg)' } : { opacity: 1, transform: 'translateY(0px) rotate(-1.4deg)' }}
+              exit={mobileLayout ? { opacity: 0, transform: 'translateY(-10px) rotate(0deg)' } : { opacity: 0, transform: 'translateY(40px) scale(0.94) rotate(-1.4deg)' }}
+              transition={mobileLayout ? (reduceMotion ? { duration: 0 } : { duration: 0.3, ease: EASE }) : swap}
             >
               <p className='ea-letter-eyebrow'>{LETTER.eyebrow}</p>
               <span className={cn('ea-letter-stamp', finished && 'is-ready', stage === 'pressing' && 'is-pressed')}>
@@ -1284,9 +1319,32 @@ const TomorrowLetter = () => {
                 {shown}
                 {stage === 'typing' && !reduceMotion && <span className='ea-letter-caret' />}
               </p>
-              <p className='ea-letter-meta'>
-                {LETTER.counter} {pad(index + 1)} / {pad(LETTER.messages.length)}
-              </p>
+              {mobileLayout ? (
+                <div className='ea-letter-row'>
+                  <p className='ea-letter-meta'>
+                    {LETTER.counter} {pad(index + 1)}
+                  </p>
+                  <div className='ea-letter-switcher'>
+                    <button type='button' className='ea-letter-nav' aria-label='Previous note' onClick={() => goNote(-1)}>
+                      <svg aria-hidden='true' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'>
+                        <path d='m15 18-6-6 6-6' />
+                      </svg>
+                    </button>
+                    <span className='ea-letter-count'>
+                      {pad(index + 1)} / {pad(LETTER.messages.length)}
+                    </span>
+                    <button type='button' className='ea-letter-nav' aria-label='Next note' onClick={() => goNote(1)}>
+                      <svg aria-hidden='true' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'>
+                        <path d='m9 18 6-6-6-6' />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <p className='ea-letter-meta'>
+                  {LETTER.counter} {pad(index + 1)} / {pad(LETTER.messages.length)}
+                </p>
+              )}
             </m.div>
           ) : (
             <m.div
@@ -1356,6 +1414,7 @@ const FeaturedBook = () => {
   const reduceMotion = useReduce()
   const started = useIntroStarted()
   const onScreen = useHeroOnScreen()
+  const mobileLayout = useMediaQuery('(max-width: 768px)')
   const finePointer = useMediaQuery(MEDIA.finePointer)
   const pointerX = useMotionValue(0)
   const pointerY = useMotionValue(0)
@@ -1446,6 +1505,9 @@ const FeaturedBook = () => {
 
     if (reduceMotion) springOpen.jump(0)
 
+    // Mobile holds Field note 03 on the card, so closing settles back on the same book
+    if (mobileLayout) return
+
     swapRef.current = window.setTimeout(
       () => {
         setCycled(true)
@@ -1460,7 +1522,7 @@ const FeaturedBook = () => {
    * screen or in a hidden tab the wait holds, and shownRef keeps how long the book had been shown
    */
   useEffect(() => {
-    if (!started || hovered || open || reduceMotion || !onScreen) return
+    if (!started || mobileLayout || hovered || open || reduceMotion || !onScreen) return
 
     const shown = shownRef.current?.index === index ? shownRef.current.ms : 0
     const begun = performance.now() - shown
@@ -1477,7 +1539,7 @@ const FeaturedBook = () => {
       shownRef.current = { index, ms: performance.now() - begun }
       window.clearTimeout(timer)
     }
-  }, [started, hovered, open, reduceMotion, onScreen, index])
+  }, [started, mobileLayout, hovered, open, reduceMotion, onScreen, index])
 
   // A hover or an open book starts the next wait from the beginning
   useEffect(() => {
@@ -1511,7 +1573,7 @@ const FeaturedBook = () => {
       <m.button
         type='button'
         aria-expanded={open}
-        aria-label={`${open ? BOOK_CARD.close : BOOK_CARD.open} ${book.title}`}
+        aria-label={`${open ? (mobileLayout ? 'Close' : BOOK_CARD.close) : BOOK_CARD.open} ${book.title}`}
         className='ea-book-frame block w-full overflow-hidden'
         initial={{ clipPath: 'inset(0% 0% 100% 0%)' }}
         animate={started ? { clipPath: 'inset(0% 0% 0% 0%)' } : undefined}
