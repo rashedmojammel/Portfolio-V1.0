@@ -10,7 +10,7 @@ export default function Skills() {
     <section id="skills" className="section skills-section">
       <div className="container">
         <div className="section-heading skills-heading">
-          <div>
+          <div className="skills-heading-left">
             <p className="section-kicker skills-kicker">
               <span className="skills-kicker-dot" aria-hidden="true" />
               05 // TECHNICAL SKILLS &amp; EXPERTISE
@@ -24,7 +24,14 @@ export default function Skills() {
               A production-grade stack spanning Linux infrastructure, container orchestration,
               automated CI/CD, and backend systems.
             </p>
-            <span className="skills-count-pill">{totalTools}+ tools</span>
+            <button type="button" className="skills-count-pill" aria-label={`${totalTools} plus tools across skill categories`}>
+              <span className="skills-count-pill-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z" />
+                </svg>
+              </span>
+              <span className="skills-count-pill-text">{totalTools}+ tools</span>
+            </button>
           </div>
         </div>
 

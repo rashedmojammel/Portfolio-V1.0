@@ -1224,41 +1224,22 @@ const TomorrowLetter = () => {
     let step: () => void
     let manualRemain = 0
 
-    if (mobileLayout) {
-      // Mobile postcard stays on the sheet (no envelope view that jumps card height):
-      // type the note, rest so it can be read, then flow into the next note.
-      if (stage !== 'typing') {
-        setStage('typing')
-        setTyped(0)
-        return
-      }
-
-      if (typed < message.length) {
-        const previous = message[typed - 1] ?? ''
-
-        delay = (timing.perCharacter + (/[,.]/.test(previous) ? timing.pauseAfterPunctuation * 0.5 : 0)) * 0.72
-        step = () => setTyped(count => count + 1)
-      } else {
-        delay = 9
-        manualRemain = Math.max(0, (manualHoldUntilRef.current - performance.now()) / 1000)
-        step = () => {
-          setIndex(current => (current + 1) % LETTER.messages.length)
-          setTyped(0)
-        }
-      }
-    } else if (stage === 'typing' && typed < message.length) {
+    if (stage === 'typing' && typed < message.length) {
       const previous = message[typed - 1] ?? ''
+      const base = timing.perCharacter + (/[,.]/.test(previous) ? timing.pauseAfterPunctuation : 0)
 
-      delay = timing.perCharacter + (/[,.]/.test(previous) ? timing.pauseAfterPunctuation : 0)
+      delay = mobileLayout ? base * 0.72 : base
       step = () => setTyped(count => count + 1)
     } else if (stage === 'typing') {
-      delay = timing.beforeSeal
+      // Manual note switch gives the reader time before the seal animation starts.
+      manualRemain = Math.max(0, (manualHoldUntilRef.current - performance.now()) / 1000)
+      delay = mobileLayout ? Math.min(timing.beforeSeal, 1.1) : timing.beforeSeal
       step = () => setStage('pressing')
     } else if (stage === 'pressing') {
       delay = timing.press
       step = () => setStage('sealing')
     } else {
-      delay = timing.sealHold
+      delay = mobileLayout ? Math.min(timing.sealHold, 1.6) : timing.sealHold
 
       step = () => {
         setIndex(current => (current + 1) % LETTER.messages.length)
@@ -1505,9 +1486,6 @@ const FeaturedBook = () => {
 
     if (reduceMotion) springOpen.jump(0)
 
-    // Mobile holds Field note 03 on the card, so closing settles back on the same book
-    if (mobileLayout) return
-
     swapRef.current = window.setTimeout(
       () => {
         setCycled(true)
@@ -1522,7 +1500,7 @@ const FeaturedBook = () => {
    * screen or in a hidden tab the wait holds, and shownRef keeps how long the book had been shown
    */
   useEffect(() => {
-    if (!started || mobileLayout || hovered || open || reduceMotion || !onScreen) return
+    if (!started || hovered || open || reduceMotion || !onScreen) return
 
     const shown = shownRef.current?.index === index ? shownRef.current.ms : 0
     const begun = performance.now() - shown
